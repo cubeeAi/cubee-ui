@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Lamp, Share2, Trash2, Info } from "lucide-react";
-import { defineSettings, visibleGroups, type SettingsPageSpec, type SettingValue } from "@cubee/ui";
+import { defineSettings, visibleGroups, type SettingsPageSpec, type SettingValue } from "@cubee-slide/cubee-ui";
 import { DeviceIdentityCard, SettingsPage, SettingsGroup, SettingRow, SettingsFields,
-  ConfirmDialog, TextField, InformationRow, StatusView } from "@cubee/ui/react";
-import "@cubee/ui/styles.css";
+  ConfirmDialog, TextField, InformationRow, StatusView } from "@cubee-slide/cubee-ui/react";
+import "@cubee-slide/cubee-ui/styles.css";
 
 const settings = defineSettings({version: 1,groups: [{title:"功能",items:[
   {type:"switch",label:"自动调光",icon:"sun",property:"auto"},

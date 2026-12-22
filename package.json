@@ -1,5 +1,5 @@
 {
-  "name": "@cubee/ui",
+  "name": "@cubee-slide/cubee-ui",
   "version": "1.0.0",
   "description": "Cubee 设备设置声明、React 组件与样式",
   "type": "module",

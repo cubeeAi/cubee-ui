@@ -1,4 +1,4 @@
-# @cubee/ui
+# @cubee-slide/cubee-ui
 
 为 Cubee 设备编写设置页。产品开发者只需声明“屏幕亮度绑定哪个属性、有哪些可选值”，支持此扩展的 Cubee 宿主负责页面布局、权限、设备状态和指令确认。也可以在自己的 React 项目里使用相同的组件。
 
@@ -8,24 +8,26 @@
 
 | 我想做什么 | 使用入口 | 需要自己引入样式吗 |
 | --- | --- | --- |
-| 给现有台灯增加一个亮度设置 | `@cubee/ui` | 不需要，系统齿轮页负责渲染 |
-| 在自己的 React 工程中搭建设置页 | `@cubee/ui/react` | 需要，在页面入口引入 `@cubee/ui/styles.css` |
-| 读取遥测、提交命令、处理撤权 | `@cubee/console-sdk` | SDK 独立安装，没有视觉依赖 |
+| 给现有台灯增加一个亮度设置 | `@cubee-slide/cubee-ui` | 不需要，系统齿轮页负责渲染 |
+| 在自己的 React 工程中搭建设置页 | `@cubee-slide/cubee-ui/react` | 需要，在页面入口引入 `@cubee-slide/cubee-ui/styles.css` |
+| 读取遥测、提交命令、处理撤权 | `@cubee-slide/cubee-console-sdk` | SDK 独立安装，没有视觉依赖 |
 
 ## 为产品添加设置
 
+下面的示例用 [Cubee UI](https://www.npmjs.com/package/@cubee-slide/cubee-ui) 声明设置项，用 [控制台 SDK](https://www.npmjs.com/package/@cubee-slide/cubee-console-sdk) 提供 `Mount` 类型。
+
 ```sh
-npm install @cubee/ui
-npm install -D @cubee/console-sdk
+npm install @cubee-slide/cubee-ui@1.0.0
+npm install -D @cubee-slide/cubee-console-sdk@1.1.0
 ```
 
-如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-ui-1.0.0.tgz` 和 `./cubee-console-sdk-1.0.1.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
+如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-slide-cubee-ui-1.0.0.tgz` 和 `./cubee-slide-cubee-console-sdk-1.1.0.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
 
 假设你的台灯物模型里有一个数值属性 `brightness`，范围 0 到 100。将下面的代码保存为 `detail.ts`。已有控制台只需增加 `settings` 导出，保留自己的 `mount`。
 
 ```ts
-import { defineSettings } from "@cubee/ui";
-import type { Mount } from "@cubee/console-sdk";
+import { defineSettings } from "@cubee-slide/cubee-ui";
+import type { Mount } from "@cubee-slide/cubee-console-sdk";
 
 export const settings = defineSettings({
   version: 1,
@@ -96,14 +98,14 @@ const nightGroup = {
 
 ## React 快速开始
 
-在已有 React 18.3 或 19 工程中使用 `npm install @cubee/ui`。将下面的代码保存为 `App.tsx`，即可在本机预览开关、摘要和分组分隔线。示例更新的是 React 状态，不连接设备。
+在已有 React 18.3 或 19 工程中使用 `npm install @cubee-slide/cubee-ui`。将下面的代码保存为 `App.tsx`，即可在本机预览开关、摘要和分组分隔线。示例更新的是 React 状态，不连接设备。
 
 ```tsx
 import { useState } from "react";
 import {
   SettingsPage, SettingsGroup, SwitchRow, InformationRow
-} from "@cubee/ui/react";
-import "@cubee/ui/styles.css";
+} from "@cubee-slide/cubee-ui/react";
+import "@cubee-slide/cubee-ui/styles.css";
 
 export default function App() {
   const [enabled, setEnabled] = useState(false);
@@ -148,7 +150,7 @@ React 组件的图标属性 `icon` 接收 Lucide 组件，声明里的 `icon` �
 | 齿轮中没有新增分组 | 确认宿主支持设置声明 v1、详情获准执行、导出了 `settings`、版本为 1，并检查属性读权限 |
 | 声明可以编译，但显示为未知 | 核对遥测类型、选项值、数值范围及是否已经上报。不要把缺测强制转换为 false 或 0 |
 | 能看不能改 | 检查在线状态、设备控制资格、清单与当前授权的 `write` 交集 |
-| React 页面缺少样式 | 检查是否导入 `@cubee/ui/styles.css`，以及构建工具是否保留 CSS |
+| React 页面缺少样式 | 检查是否导入 `@cubee-slide/cubee-ui/styles.css`，以及构建工具是否保留 CSS |
 | 升级后旧包行为 | 未声明 `settings` 的旧包沿用宿主默认设置。只认识 `mount` 的旧宿主忽略新增导出 |
 
-组件库版本、设置声明版本和产品版本独立管理。`@cubee/ui@1.0.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://develop.cubee.chat/docs/console-sdk-v1)。
+组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@1.0.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://develop.cubee.chat/docs/console-sdk-v1)。

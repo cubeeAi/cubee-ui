@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { defineSettings, isSettings, visibleGroups } from "@cubee/ui";
-import { SettingsFields, SettingsPage, SettingRow, DeviceIdentityCard } from "@cubee/ui/react";
+import { defineSettings, isSettings, visibleGroups } from "@cubee-slide/cubee-ui";
+import { SettingsFields, SettingsPage, SettingRow, DeviceIdentityCard } from "@cubee-slide/cubee-ui/react";
 
 const field = {type: "switch", property: "light", label: "灯光", icon: "power"};
 const spec = item => defineSettings({version: 1, groups: [{title: "功能", items: [item]}]});
