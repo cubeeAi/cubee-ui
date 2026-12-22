@@ -1,4 +1,4 @@
-import { MoreVertical, WifiOff } from "lucide-react";
+import { Cpu, MoreVertical, WifiOff } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type ImgHTMLAttributes } from "react";
 
 /** 只显示宿主提供的产品资源；加载失败后保留可访问的默认图。 */
@@ -6,7 +6,10 @@ export function ProductImage({fallback, cacheKey: _key, ...props}: ImgHTMLAttrib
   fallback?: ReactNode; cacheKey?: string;
 }) {
   const [failed, setFailed] = useState<string>();
-  return props.src && failed !== props.src ? <img {...props} onError={() => setFailed(props.src)}/> : <>{fallback}</>;
+  return props.src && failed !== props.src ? <img {...props} onError={event => {
+    setFailed(props.src);
+    props.onError?.(event);
+  }}/> : <>{fallback ?? <Cpu size={24} aria-hidden="true"/>}</>;
 }
 
 export type WifiSignalLevel = 1 | 2 | 3 | 4 | 5;

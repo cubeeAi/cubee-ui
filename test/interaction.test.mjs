@@ -84,3 +84,48 @@ test("独立产品页只读取获权遥测，卸载后停止渲染", async () =>
   await act(() => {stop();host.dispose();});
   assert.equal(query("main").textContent,"");
 });
+
+test("机主分享和删除行共用禁用状态，删除只打开宿主确认，非机主无删除入口", async () => {
+  const {mountProduct, DeviceSharingSettingsGroup, DeviceDeleteRow} = await import("@cubee-slide/cubee-ui/console");
+  const {createConsoleHost} = await import("@cubee-slide/cubee-console-sdk");
+  const permissions = {read:[],write:[],services:[],events:[]};
+  const routes = [];
+  for (const [owner, bound, busy] of [[true,true,false],[true,true,true],[false,true,false],[false,false,false],[true,false,false]]) {
+    const host = createConsoleHost({deviceId:"a", name:"A", permissions, snapshot:{online:true,telemetry:{}},
+      deviceInfo:{access:{owner,bound,scopes:[]}}, capabilities:{"system.navigate":{supported:true,authorized:true,available:true}},
+      system:{navigate:async path=>routes.push(path)}, close(){}, reportError(){assert.fail();}},
+      permissions, {required:["system.navigate"],optional:[]});
+    const mount = mountProduct(({device}) => h("div",null,
+      h(DeviceSharingSettingsGroup,{device,removalDisabled:busy},h(DeviceDeleteRow)),
+      !owner && h(DeviceDeleteRow,{device})));
+    let stop;
+    await act(() => {stop=mount(query("main"),host.sdk);});
+    const rows = [...document.querySelectorAll(".cui-group > .cui-card > button")];
+    if (owner && bound) {
+      assert.equal(query(".cui-group h2").textContent,"设备管理");
+      assert.deepEqual(rows.map(row=>row.textContent),["分享设备","删除设备"]);
+      assert.ok(rows[0].querySelector(".lucide-share-2"));
+      assert.ok(rows[1].querySelector(".lucide-trash-2"));
+      assert.equal(rows[1].dataset.danger,"true");
+      assert.ok(!rows[1].querySelector(".cui-chevron"));
+      for (const row of rows) {
+        assert.equal(row.disabled,busy);
+        await act(() => row.click());
+      }
+    } else assert.equal(query("main button"),null);
+    await act(() => {stop();host.dispose();});
+  }
+  assert.deepEqual(routes,["sharing","settings/remove"]);
+});
+
+test("设备图缺失时保留通用图标，加载失败时使用产品自定义回退", async () => {
+  const {DeviceIdentityCard} = await import("@cubee-slide/cubee-ui/console");
+  const root = createRoot(query("main"));
+  const device = {name:"A",online:true,productKey:"demo"};
+  await act(()=>root.render(h(DeviceIdentityCard,{device})));
+  assert.equal(query(".cui-avatar svg").getAttribute("width"),"24");
+  await act(()=>root.render(h(DeviceIdentityCard,{device:{...device,productIcon:"broken.png"},fallback:h("i",null,"备用")})));
+  await act(()=>query(".cui-avatar img").dispatchEvent(new Event("error")));
+  assert.equal(query(".cui-avatar").textContent,"备用");
+  await act(()=>root.unmount());
+});

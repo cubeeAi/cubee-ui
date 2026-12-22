@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState,
   type ButtonHTMLAttributes, type ComponentType, type ReactNode, type RefObject } from "react";
 import { createMemoryRouter, RouterProvider, useLocation, useNavigate } from "react-router-dom";
+import { Cpu, Share2, Trash2 } from "lucide-react";
 import type { CommandProgress, ConsoleSdk, Mount } from "@cubee-slide/cubee-console-sdk";
 import { CubeeProvider, useConsoleSdk, useProperty } from "@cubee-slide/cubee-console-sdk/react";
 import { ProductImage } from "./product.js";
@@ -165,31 +166,41 @@ export const hasDeviceScope = (d: DeviceResponse, scope: string) => d.access?.sc
 export function Button({variant, size, ...props}: ButtonHTMLAttributes<HTMLButtonElement> & {variant?: string; size?: string}) {
   return <button type="button" {...props} data-variant={variant} data-size={size}/>;
 }
+/** 产品可覆盖默认图标和显示名称，未提供产品图时仍保持原有头像尺寸。 */
 export function DeviceIdentityCard({device, product, fallback, ProductImage: Image = ProductImage}: {
   device: DeviceResponse; product?: string; fallback?: ReactNode; ProductImage?: typeof ProductImage;
 }) {
+  const placeholder = fallback ?? <Cpu size={24} aria-hidden="true"/>;
   return <Identity name={getDeviceDisplayName(device)} product={product ?? getDeviceModel(device)}
-    image={<Image src={device.productIcon ?? undefined} alt="" fallback={fallback}/>} online={device.online}/>;
+    image={device.productIcon ? <Image src={device.productIcon} cacheKey={device.productKey ? "product-icon:" + device.productKey : undefined}
+      alt="" fallback={placeholder}/> : placeholder} online={device.online}/>;
 }
 
-/** 共享和解绑只引导到宿主的受控页面，不在产品中直接提交账户操作。 */
-export function DeviceSharingSettingsGroup({device, children, removalDisabled}: {
+const RemovalContext = createContext<{device: DeviceResponse; disabled: boolean} | null>(null);
+
+/** 机主的两个操作共用设置组和忙碌状态，保留行间分隔线和图标对齐。 */
+export function DeviceSharingSettingsGroup({device, children, removalDisabled = false}: {
   device: DeviceResponse; children: ReactNode; removalDisabled?: boolean; sharingFrom?: string;
 }) {
   const sdk = useConsoleSdk();
   const {pushToast} = useToast();
-  if (!device.access?.bound) return null;
+  if (!device.access?.owner || !device.access.bound) return null;
   return <SettingsGroup title="设备管理">
-    {device.access.owner && <SettingRow disabled={removalDisabled} label="分享设备"
-      onClick={() => void sdk.system.navigate("sharing").catch(e => pushToast(getErrorMessage(e, "分享不可用"), "error"))}/>}
-    <fieldset disabled={removalDisabled}>{children}</fieldset>
+    <SettingRow icon={Share2} disabled={removalDisabled} label="分享设备"
+      onClick={() => void sdk.system.navigate("sharing").catch(e => pushToast(getErrorMessage(e, "分享不可用"), "error"))}/>
+    <RemovalContext.Provider value={{device, disabled: removalDisabled}}>{children}</RemovalContext.Provider>
   </SettingsGroup>;
 }
+
+/** 嵌套使用时继承当前设备，删除前由宿主再次鉴权并展示确认弹窗。 */
 export function DeviceDeleteRow({device}: {device?: DeviceResponse}) {
   const sdk = useConsoleSdk();
   const {pushToast} = useToast();
-  return <SettingRow label={device?.access?.owner === false ? "退出共享" : "管理与移除设备"}
-    onClick={() => void sdk.system.openSettings().catch(e => pushToast(getErrorMessage(e, "设置不可用"), "error"))}/>;
+  const group = useContext(RemovalContext);
+  const access = (device ?? group?.device)?.access;
+  if (!access?.owner || !access.bound) return null;
+  return <SettingRow icon={Trash2} label="删除设备" danger disabled={group?.disabled}
+    onClick={() => void sdk.system.navigate("settings/remove").catch(e => pushToast(getErrorMessage(e, "无法打开删除确认"), "error"))}/>;
 }
 
 export function formatRelativeTime(iso: string | null | undefined): string {
