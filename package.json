@@ -1,0 +1,43 @@
+{
+  "name": "@cubee/ui",
+  "version": "1.0.0",
+  "description": "Cubee 设备设置声明、React 组件与样式",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cubeeAi/cubee-ui.git"
+  },
+  "files": ["dist", "README.md"],
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js" },
+    "./styles.css": "./dist/styles.css"
+  },
+  "sideEffects": ["**/*.css"],
+  "scripts": {
+    "build": "tsc && node -e \"require('node:fs').copyFileSync('src/styles.css','dist/styles.css')\"",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "npm run build && vite playground --host 127.0.0.1",
+    "preview:build": "npm run build && vite build playground"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "1.1.6",
+    "lucide-react": "0.487.0"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.9.3",
+    "vite": "6.4.3"
+  }
+}
