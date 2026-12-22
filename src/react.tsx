@@ -1,4 +1,4 @@
-import { forwardRef, useId, useRef, useState } from "react";
+import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, Touch } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Check, X, type LucideIcon } from "lucide-react";
@@ -116,6 +116,8 @@ export function SelectRow({options, value, onChange, disabled, ...row}: RowLabel
   options: readonly Option[]; value?: SettingValue; onChange: (value: SettingValue) => void; disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // 暂时禁用也应结束本次选择，重新联网时等待用户再次点击。
+  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   return <>
     <SettingRow {...row} aria-haspopup="dialog" aria-expanded={open && !disabled} disabled={disabled}
       summary={options.find(option => option.value === value)?.label ?? "尚未同步"} onClick={() => setOpen(true)}/>
@@ -132,10 +134,10 @@ export function SelectRow({options, value, onChange, disabled, ...row}: RowLabel
 export function SliderRow(props: RowLabel & {
   value?: number; min: number; max: number; step?: number; unit?: string; disabled?: boolean; onApply: (v: number) => void;
 }) {
-  const { value, min, max, step, disabled } = props;
+  const { value, min, max, step } = props;
   if (value == null || !Number.isFinite(value) || value < min || value > max)
     return <SettingRow label={props.label} icon={props.icon} disabled trailing="尚未同步"/>;
-  return <SliderDraft key={[value,min,max,step,disabled].join(":")} {...props} value={value}/>;
+  return <SliderDraft key={[value,min,max,step].join(":")} {...props} value={value}/>;
 }
 
 function SliderDraft({label, value, min, max, step = 1, unit = "", onApply, disabled, icon: Icon}: {
@@ -171,18 +173,19 @@ export function ActionButton({variant = "primary", busy, disabled, className = "
 }
 
 interface OverlayProps {
+  className?: string;
   open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string;
   trigger?: ReactNode; busy?: boolean; children?: ReactNode;
 }
 
 /** 受控弹层保留触发位置，异步提交期间不允许误关闭。 */
-function Overlay({open, onOpenChange, title, description, children, trigger, busy, sheet}: OverlayProps & {sheet?: boolean}) {
+function Overlay({open, onOpenChange, title, description, children, trigger, busy, sheet, className}: OverlayProps & {sheet?: boolean}) {
   const previous = useRef<HTMLElement | null>(null);
   return <Dialog.Root open={open} onOpenChange={next => { if (!busy) onOpenChange(next); }}>
     {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
     <Dialog.Portal>
       <Dialog.Overlay className="cui-overlay"/>
-      <Dialog.Content className={sheet ? "cui-panel cui-sheet" : "cui-panel"}
+      <Dialog.Content className={(sheet ? "cui-panel cui-sheet" : "cui-panel") + (className ? " " + className : "")}
         role={sheet ? "dialog" : "alertdialog"}
         {...(!description ? {"aria-describedby": undefined} : {})}
         onOpenAutoFocus={() => { previous.current = document.activeElement as HTMLElement | null; }}

@@ -17,11 +17,11 @@
 下面的示例用 [Cubee UI](https://www.npmjs.com/package/@cubee-slide/cubee-ui) 声明设置项，用 [控制台 SDK](https://www.npmjs.com/package/@cubee-slide/cubee-console-sdk) 提供 `Mount` 类型。
 
 ```sh
-npm install @cubee-slide/cubee-ui@1.0.0
-npm install -D @cubee-slide/cubee-console-sdk@1.1.0
+npm install @cubee-slide/cubee-ui@1.0.1
+npm install -D @cubee-slide/cubee-console-sdk@2.0.0
 ```
 
-如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-slide-cubee-ui-1.0.0.tgz` 和 `./cubee-slide-cubee-console-sdk-1.1.0.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
+如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-slide-cubee-ui-1.0.1.tgz` 和 `./cubee-slide-cubee-console-sdk-2.0.0.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
 
 假设你的台灯物模型里有一个数值属性 `brightness`，范围 0 到 100。将下面的代码保存为 `detail.ts`。已有控制台只需增加 `settings` 导出，保留自己的 `mount`。
 
@@ -44,11 +44,11 @@ export const settings = defineSettings({
 
 export const mount: Mount = (root, sdk) => {
   const render = () => {
-    const value = sdk.readSnapshot().telemetry.brightness;
+    const value = sdk.device.getProperty("brightness");
     root.textContent = typeof value === "number" ? "亮度 " + value + "%" : "尚未同步";
   };
   render();
-  const stop = sdk.subscribe(render);
+  const stop = sdk.device.onPropertyChange(render);
   return () => { stop(); root.replaceChildren(); };
 };
 ```
@@ -153,4 +153,22 @@ React 组件的图标属性 `icon` 接收 Lucide 组件，声明里的 `icon` �
 | React 页面缺少样式 | 检查是否导入 `@cubee-slide/cubee-ui/styles.css`，以及构建工具是否保留 CSS |
 | 升级后旧包行为 | 未声明 `settings` 的旧包沿用宿主默认设置。只认识 `mount` 的旧宿主忽略新增导出 |
 
-组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@1.0.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://develop.cubee.chat/docs/console-sdk-v1)。
+组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@1.0.1` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://github.com/cubeeAi/cubee-console-sdk#readme)。
+
+### 编辑状态与主题
+
+滑杆在设备忙碌时保留草稿，只有点击应用才提交。设备上报值、范围或步长发生变化时会重新读取实际值。宿主需要按设备、会话和授权范围设置 React key，身份改变时弃用旧草稿。选择弹窗在禁用时关闭，联网后需要重新点击。
+
+给独立控制台的根节点加上 data-cui-theme="dark" 可启用深色。默认浅色，主题变量可以在自己的根节点覆盖。触控行默认至少 56px，卡片圆角 24px，内容间距 16px，正文字号 17px。
+
+### React 产品页
+
+`@cubee-slide/cubee-ui/console` 为可选入口，需要安装 React、React DOM、react-router-dom 7.18.4 和 `@cubee-slide/cubee-console-sdk@2.0.0`。路由、状态和提示按每次挂载隔离。属性操作经过 SDK 权限检查和设备回执确认。
+
+```tsx
+import "@cubee-slide/cubee-ui/styles.css";
+import { mountProduct } from "@cubee-slide/cubee-ui/console";
+export const mount = mountProduct(({device}) => <h2>{device.name}</h2>);
+```
+
+产品内路径由 `path` 提供，`systemRoutes` 中的路径交由宿主校验和打开。设置、分享和刷新等操作分别申请 `system.openSettings`、`system.navigate` 和 `device.refresh` 能力。

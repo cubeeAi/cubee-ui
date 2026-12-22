@@ -1,6 +1,9 @@
 {
   "name": "@cubee-slide/cubee-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Cubee 设备设置声明、React 组件与样式",
   "type": "module",
   "license": "UNLICENSED",
@@ -8,15 +11,34 @@
     "type": "git",
     "url": "git+https://github.com/cubeeAi/cubee-ui.git"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js" },
-    "./styles.css": "./dist/styles.css"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./product": {
+      "types": "./dist/product.d.ts",
+      "import": "./dist/product.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./console": {
+      "types": "./dist/console.d.ts",
+      "import": "./dist/console.js"
+    }
   },
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "build": "tsc && node -e \"require('node:fs').copyFileSync('src/styles.css','dist/styles.css')\"",
     "prepack": "npm run build",
@@ -30,14 +52,27 @@
   },
   "peerDependencies": {
     "react": "^18.3.1 || ^19.0.0",
-    "react-dom": "^18.3.1 || ^19.0.0"
+    "react-dom": "^18.3.1 || ^19.0.0",
+    "react-router-dom": "7.18.4",
+    "@cubee-slide/cubee-console-sdk": "^2.0.0"
   },
   "devDependencies": {
+    "jsdom": "26.1.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "typescript": "5.9.3",
-    "vite": "6.4.3"
+    "vite": "6.4.3",
+    "react-router-dom": "7.18.4",
+    "@cubee-slide/cubee-console-sdk": "2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-router-dom": {
+      "optional": true
+    },
+    "@cubee-slide/cubee-console-sdk": {
+      "optional": true
+    }
   }
 }

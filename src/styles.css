@@ -90,3 +90,52 @@ button.cui-row:active:enabled { background:var(--cui-soft); }
   .cui-sheet { top:auto; bottom:0; transform:translateX(-50%); width:100%; border-radius:24px 24px 0 0; padding:16px 16px max(16px,env(safe-area-inset-bottom)); }
 }
 :is(.cui-page,.cui-panel,.cui-card,.cui-field) :is(button,input):focus-visible, .cui-button:focus-visible, .cui-row:focus-visible { outline:2px solid var(--cui-accent); outline-offset:-3px; }
+
+/* 仅在产品主动选择的主题范围内设置色板，不改变宿主正文和默认主题。 */
+[data-cui-theme="dark"] {
+  color-scheme: dark;
+  --surface-page: #10191e;
+  --surface-group: #1c2a31;
+  --text-primary: #f1f6f8;
+  --text-secondary: #b7c6cb;
+  --action-text: #79e1dc;
+  --separator-decorative: #34474e;
+  --brand-50: #173e40;
+}
+[data-cui-theme="dark"] :is(.cui-card,.cui-button,.cui-row,.cui-status) { --cui-error:#ffacb3; }
+
+.number-wheel-frame { position: relative; min-width: 0; width: 100%; }
+.number-wheel-frame::after { content: ""; position: absolute; pointer-events: none; inset: 0; background: linear-gradient(var(--surface-group), transparent 30%, transparent 70%, var(--surface-group)); }
+.number-wheel { height: calc(48px + 2 * var(--wheel-padding, 48px)); padding-block: var(--wheel-padding, 48px); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: pan-y; }
+.number-wheel::-webkit-scrollbar { display: none; }
+.number-wheel[aria-disabled=true] { overflow-y: hidden; }
+.number-wheel [role=option] { display: grid; place-items: center; height: 48px; scroll-snap-align: center; color: var(--wheel-muted, #9c9c9c); font-size: 18px; line-height: 26px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.number-wheel [aria-selected=true] { color: var(--wheel-selected, #32b5bb); font-size: 24px; line-height: 32px; }
+.number-wheel:focus-visible { outline: none; }
+.number-wheel:focus-visible [aria-selected=true] { text-decoration: underline; text-underline-offset: 6px; }
+
+/* 所有设备信号共用同一图形；保留 dBm 原值，图标颜色不代表业务告警。 */
+.wifi-signal { display: inline-flex; align-items: center; justify-content: center; gap: 6px; vertical-align: middle; min-width: 0; }
+.wifi-signal-icon { display: block; flex-shrink: 0; color: var(--brand-ink); }
+.wifi-signal-disconnected, .wifi-signal[data-strength="unknown"] .wifi-signal-icon { color: #94a3b8; }
+.wifi-signal-value { color: inherit; overflow-wrap: anywhere; }
+
+.device-settings-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--action-text);
+  background: var(--surface-group);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.device-settings-button:hover { background: var(--brand-50); }
+.device-settings-button:focus-visible { outline: 3px solid var(--brand-300); outline-offset: 3px; }
+
+.cui-product-toast { position:fixed; bottom:calc(32px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:9999; border-radius:16px; padding:10px 16px; color:white; background:#24282f; max-width:min(90vw,460px); width:max-content; pointer-events:none }
+.cui-product-toast[data-tone="error"] { background:#963331 }
