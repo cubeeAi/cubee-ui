@@ -1,6 +1,6 @@
 {
   "name": "@cubee-slide/cubee-ui",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "publishConfig": {
     "access": "public"
   },
@@ -13,7 +13,12 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "examples/*/index.html",
+    "examples/*/package.json",
+    "examples/*/main.js",
+    "examples/*/main.jsx",
+    "examples/lamp/settings.js"
   ],
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",

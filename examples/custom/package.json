@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@cubee-slide/cubee-console-sdk": "2.0.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.3"
+  }
+}

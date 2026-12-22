@@ -1,0 +1,140 @@
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { LoaderCircle, type LucideIcon } from "lucide-react";
+import { isSliderRange, type SliderCommit } from "./index.js";
+import { ActionButton, SettingRow } from "./react.js";
+import { useBrowserLayoutEffect, useIntent } from "./intent.js";
+
+export interface SliderRowProps {
+  label: string;
+  icon?: LucideIcon;
+  iconElement?: ReactNode;
+  value?: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+  commit?: SliderCommit;
+  disabled?: boolean;
+  readOnly?: boolean;
+  sessionKey?: string;
+  onApply: (value: number) => unknown;
+}
+
+const adjustKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+
+/** 只在身份、权限和控件定义改变时重建。收到新遥测时保留原来的焦点节点。 */
+export function SliderRow(props: SliderRowProps) {
+  const { value, min, max, step = 1, commit = "apply", readOnly, sessionKey } = props;
+  if (!isSliderRange(min, max, step) || value == null || !Number.isFinite(value) || value < min || value > max)
+    return <SettingRow label={props.label} icon={props.icon} iconElement={props.iconElement} disabled trailing="尚未同步"/>;
+  return <SliderDraft key={JSON.stringify([sessionKey, readOnly, min, max, step, commit])} {...props} value={value}/>;
+}
+
+/** 一次手势只在结束时提交。键盘等待连续按键结束，取消和失焦均不补发。 */
+function SliderDraft({label, value, min, max, step = 1, unit = "", onApply, disabled, readOnly,
+  commit = "apply", icon: Icon, iconElement}: SliderRowProps & {value: number}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const gesture = useRef<{source: number | "keyboard"; start: number}>();
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const [draft, setDraft] = useState(value);
+  const {pending, error, clearError, send} = useIntent(onApply);
+  const busy = pending !== undefined;
+  const locked = disabled || readOnly || busy;
+  const current = pending ?? draft;
+  const changed = current !== value;
+
+  function stop() {
+    clearTimeout(timer.current);
+    gesture.current = undefined;
+  }
+  function cancel() {
+    if (gesture.current) setDraft(gesture.current.start);
+    stop();
+  }
+  useBrowserLayoutEffect(() => {
+    stop();
+    setDraft(value);
+    clearError();
+    return stop;
+  }, [value]);
+  useBrowserLayoutEffect(() => { if (locked) cancel(); }, [locked]);
+
+  function apply(target: number) {
+    if (locked || target === value || target < min || target > max || !Number.isFinite(target) ||
+        input.current?.validity.stepMismatch) return;
+    // 同步事件由宿主控制等待期，保留手动草稿直到收到上报。异步回调以 pending 展示目标。
+    const delegated = send(target);
+    if (!delegated || commit === "release") setDraft(value);
+  }
+  function finish() {
+    const target = input.current?.valueAsNumber;
+    stop();
+    if (commit === "release" && target != null) apply(target);
+  }
+  const suffix = (n: number) => n + unit;
+  // 最长读数参与排版，窄屏和大字体换行时也不会因开始等待而推开相邻行。
+  const widest = [min, max, value, min + step].map(n => suffix(Number(n.toPrecision(12))))
+    .reduce((a, b) => a.length >= b.length ? a : b);
+  const from = (n: string) => "当前 " + n + (commit === "apply" ? " → 目标" : " →");
+  const description = changed ? "当前 " + suffix(value) + "，目标 " + suffix(current) : suffix(value);
+  return <div className="cui-row cui-slider" aria-busy={busy || undefined}>
+    <div className="cui-slider-heading">
+      <label htmlFor={id}>
+        {(iconElement || Icon) && <span className="cui-icon" aria-hidden="true">{iconElement ?? (Icon && <Icon/>)}</span>}
+        {label}
+      </label>
+      <div className="cui-readout">
+        <span className="cui-reading cui-measure" aria-hidden="true">
+          <span className="cui-wait"/><small data-text={from(widest)}/><strong data-text={widest}/>
+        </span>
+        <span className="cui-reading" role="status">
+          {busy && <LoaderCircle className="cui-wait" aria-label="等待设备确认" role="img"/>}
+          {changed && <small>{from(suffix(value))}</small>}
+          <strong>{suffix(current)}</strong>
+        </span>
+      </div>
+    </div>
+    <input ref={input} id={id} type="range" min={min} max={max} step={step} value={current}
+      style={{"--cui-progress": ((current - min) / (max - min) * 100) + "%"} as CSSProperties}
+      disabled={readOnly || (disabled && !busy)} aria-disabled={locked || undefined}
+      aria-valuetext={description} aria-describedby={error ? id + "-error" : undefined}
+      onPointerDown={e => {
+        if (locked || e.button !== 0 || e.isPrimary === false) { e.preventDefault(); return; }
+        cancel();
+        gesture.current = {source:e.pointerId, start:draft};
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }}
+      onPointerUp={e => { if (gesture.current?.source === e.pointerId) finish(); }}
+      onPointerCancel={cancel} onLostPointerCapture={e => { if (gesture.current?.source === e.pointerId) cancel(); }}
+      onKeyDown={e => {
+        if (e.key === "Escape") { cancel(); return; }
+        if (!adjustKeys.has(e.key)) return;
+        if (locked || typeof gesture.current?.source === "number") { e.preventDefault(); return; }
+        clearTimeout(timer.current);
+        gesture.current ??= {source:"keyboard", start:draft};
+      }}
+      onKeyUp={e => {
+        if (gesture.current?.source !== "keyboard" || !adjustKeys.has(e.key)) return;
+        if (commit === "apply") stop();
+        else {
+          clearTimeout(timer.current);
+          timer.current = setTimeout(finish, 250);
+        }
+      }}
+      onBlur={cancel}
+      onChange={e => {
+        if (locked) return;
+        const next = e.currentTarget.valueAsNumber;
+        clearError();
+        setDraft(next);
+        if (!gesture.current && commit === "release" && e.nativeEvent.type === "change") apply(next);
+      }}/>
+    {commit === "apply" && <div className="cui-apply">
+      <ActionButton disabled={locked || !changed} onClick={() => { input.current?.focus(); apply(draft); }}>应用</ActionButton>
+      <ActionButton variant="secondary" disabled={locked || !changed}
+        onClick={() => { setDraft(value); clearError(); input.current?.focus(); }}>恢复原值</ActionButton>
+    </div>}
+    {error && <small id={id + "-error"} role="alert">{error}</small>}
+  </div>;
+}

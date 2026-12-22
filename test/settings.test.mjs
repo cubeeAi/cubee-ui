@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { defineSettings, isSettings, visibleGroups } from "@cubee-slide/cubee-ui";
+import { settingsError, defineSettings, isSettings, visibleGroups } from "@cubee-slide/cubee-ui";
 import { SettingsFields, SettingsPage, SettingRow, DeviceIdentityCard } from "@cubee-slide/cubee-ui/react";
 
 const field = {type: "switch", property: "light", label: "灯光", icon: "power"};
@@ -46,4 +46,22 @@ test("数值零和枚举 false 不丢失", () => {
   const html = renderToStaticMarkup(createElement(SettingsFields,{groups:settings.groups,telemetry:{sound:false,level:0},write:[]}));
   assert.match(html,/静音/);
   assert.match(html,/0%/);
+});
+
+test("产品页按注册表和授权过滤，纯数据校验能定位误配", () => {
+  const entry = {type:"productPage",pageId:"effects",label:"光效"};
+  const settings = defineSettings({groups:[{title:"灯光",items:[entry,
+    {type:"slider",label:"亮度",property:"level",min:0,max:1,step:0.1,commit:"release"}]}]});
+  assert.equal(settings.version,1);
+  assert.equal(settingsError(settings,{pageIds:["effects"],properties:["level"]}),undefined);
+  assert.match(settingsError(settings,{pageIds:[]}),/groups\[0\].items\[0\].pageId/);
+  assert.match(settingsError(settings,{properties:[]}),/items\[1\].property/);
+  assert.match(settingsError(settings,{pageIds:["effects","effects"]}),/pageIds\[1\]/);
+  assert.equal(visibleGroups(settings,[]).length,0);
+  assert.deepEqual(visibleGroups(settings,[],["effects"])[0].items,[entry]);
+  assert.equal(visibleGroups(settings,["level"])[0].items.length,1);
+  for (const extra of [{url:"https://example.com"},{html:"<div/>"},{onClick(){}},{pageId:"../bad"},{pageId:""}])
+    assert.ok(!isSettings(spec({...entry,...extra})));
+  assert.ok(!isSettings(spec({...settings.groups[0].items[1],commit:"move"})));
+  assert.ok(!isSettings({version:1,groups:[...spec(entry).groups,...spec(entry).groups]}));
 });

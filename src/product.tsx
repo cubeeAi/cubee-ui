@@ -40,19 +40,19 @@ export function WifiSignal({rssi, online = true, connected, size = 18, showValue
     const value = signal.rssi === null ? "未上报" : `${signal.rssi} dBm`;
     const label = disconnected ? `Wi-Fi 未连接，最近信号${value}` : signal.level === null ? "Wi-Fi 信号未上报" : `Wi-Fi 信号 ${signal.level}/5，${value}`;
     const arcs = ["M9.8 16.8a3.1 3.1 0 0 1 4.4 0", "M7 13.5a7.1 7.1 0 0 1 10 0", "M4 10a11.3 11.3 0 0 1 16 0", "M1 6.5a15.5 15.5 0 0 1 22 0"];
-    return <span className={`wifi-signal ${className}`} data-strength={level ?? "unknown"} data-connected={!disconnected}>
-        {disconnected ? <WifiOff size={size} className="wifi-signal-icon wifi-signal-disconnected" role="img" aria-label={label}/> : <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="wifi-signal-icon" role="img" aria-label={label}>
+    return <span className={`cui-wifi-signal ${className}`} data-strength={level ?? "unknown"} data-connected={!disconnected}>
+        {disconnected ? <WifiOff size={size} className="cui-wifi-signal-icon cui-wifi-signal-disconnected" role="img" aria-label={label}/> : <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="cui-wifi-signal-icon" role="img" aria-label={label}>
             {arcs.map((d, index) => <path key={d} d={d} opacity={level !== null && level >= index + 2 ? 1 : .18}/>)}
             {level === null ? <text x="12" y="22" textAnchor="middle" stroke="none" fill="currentColor" fontSize="9" fontWeight="600">?</text> : <circle cx="12" cy="20.5" r="1.3" stroke="none" fill="currentColor"/>}
         </svg>}
-        {showValue && <span className="wifi-signal-value">{value}</span>}
+        {showValue && <span className="cui-wifi-signal-value">{value}</span>}
     </span>;
 }
 
 /** 产品首页共用的设置入口，统一触控尺寸及辅助名称，允许产品设计提供对应图标。 */
 export function DeviceSettingsButton({ onClick, icon }: { onClick: () => void; icon?: ReactNode }) {
   return (
-    <button type="button" className="device-settings-button" aria-label="打开设备设置" onClick={onClick}>
+    <button type="button" className="cui-device-settings-button" aria-label="打开设备设置" onClick={onClick}>
       {icon ?? <MoreVertical size={24} aria-hidden="true" />}
     </button>
   );
@@ -92,7 +92,7 @@ export function NumberWheel({ label, values, value, onChange, format, disabled =
     const indices: Record<string, number> = { Home: 0, End: values.length - 1, ArrowDown: selected + 1, ArrowRight: selected + 1, ArrowUp: selected - 1, ArrowLeft: selected - 1 };
     if (event.key in indices) { typed.current.digit = ""; event.preventDefault(); choose(indices[event.key]); }
   };
-  return <div className="number-wheel-frame"><div ref={wheel} className="number-wheel" role="listbox" tabIndex={0}
+  return <div className="cui-number-wheel-frame"><div ref={wheel} className="cui-number-wheel" role="listbox" tabIndex={0}
     aria-label={label} aria-disabled={disabled} aria-activedescendant={selected >= 0 ? id + "-" + selected : undefined}
     onKeyDown={keyDown} onScroll={event => {
       if (disabled) return;

@@ -1,9 +1,13 @@
-import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, Touch } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Check, X, type LucideIcon } from "lucide-react";
 import type { Option, SettingValue } from "./index.js";
 
+import { useIntent } from "./intent.js";
+
+export { SliderRow, type SliderRowProps } from "./slider.js";
+export { DeviceSettingsPage, type DeviceSettingsPageProps, type ProductPage, type ProductPageProps } from "./device-settings.js";
 export { SettingsFields, type SettingsFieldsProps } from "./fields.js";
 
 export interface SettingsPageProps {
@@ -13,6 +17,7 @@ export interface SettingsPageProps {
   backLabel?: string;
   backAriaLabel?: string;
   headerActions?: ReactNode;
+  bottomActions?: ReactNode;
   className?: string;
   contentClassName?: string;
   scrollRef?: Ref<HTMLDivElement>;
@@ -21,7 +26,7 @@ export interface SettingsPageProps {
 
 /** 保持单一滚动区域，只在顶部纵向下拉时触发宿主刷新。 */
 export function SettingsPage({title, children, onBack, backLabel = "返回", backAriaLabel,
-  headerActions, className = "", contentClassName = "", scrollRef, onRefresh}: SettingsPageProps) {
+  headerActions, bottomActions, className = "", contentClassName = "", scrollRef, onRefresh}: SettingsPageProps) {
   const start = useRef<Touch | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
@@ -53,6 +58,7 @@ export function SettingsPage({title, children, onBack, backLabel = "返回", bac
         {children}
       </div>
     </div>
+    {bottomActions && <BottomActions>{bottomActions}</BottomActions>}
   </div>;
 }
 
@@ -93,9 +99,14 @@ export const SettingRow = forwardRef<HTMLButtonElement, SettingRowProps>(functio
     data-summary={hasSummary || undefined} className={"cui-row " + className}>
     {(Icon || iconElement != null) && <span className="cui-icon" aria-hidden="true">{iconElement ?? (Icon && <Icon/>)}</span>}
     <span className="cui-label">{label}{hasSummary && <small>{summary}</small>}</span>
-    {trailing != null ? <span className="cui-value">{trailing}</span> : !danger && <ChevronRight className="cui-chevron" aria-hidden="true"/>}
+    {trailing !== undefined ? <span className="cui-value">{trailing}</span> : !danger && <ChevronRight className="cui-chevron" aria-hidden="true"/>}
   </button>;
 });
+
+/** 导航入口固定使用进入箭头，选项和直接操作可显式传 null 留空。 */
+export function NavigationRow(props: Omit<SettingRowProps, "trailing" | "danger">) {
+  return <SettingRow {...props}/>;
+}
 
 /** 只读信息和操作分开，复制按钮不嵌套在另一个按钮里。 */
 export function InformationRow({label, value, action}: {label: string; value: ReactNode; action?: ReactNode}) {
@@ -104,57 +115,35 @@ export function InformationRow({label, value, action}: {label: string; value: Re
 
 /** 未知状态保留文本，避免把尚未上报的值当作关闭。 */
 export function SwitchRow({checked, onChange, disabled, ...row}: RowLabel & {
-  checked?: boolean; onChange: (value: boolean) => void; disabled?: boolean;
+  checked?: boolean; onChange: (value: boolean) => unknown; disabled?: boolean;
 }) {
+  const {pending, error, send} = useIntent(onChange);
   if (checked == null) return <SettingRow {...row} disabled trailing="尚未同步"/>;
-  return <SettingRow {...row} role="switch" aria-checked={checked} disabled={disabled}
-    onClick={() => onChange(!checked)} trailing={<span className="cui-switch" aria-hidden="true"/>}/>;
+  return <SettingRow {...row} role="switch" aria-checked={checked} disabled={disabled || pending !== undefined}
+    aria-busy={pending !== undefined} summary={error ? <span role="alert">{error}</span> : pending !== undefined ? "等待设备确认…" : row.summary}
+    onClick={() => send(!checked)} trailing={<span className="cui-switch" aria-hidden="true"/>}/>;
 }
 
 /** 值由调用方确认，选择项只负责展示当前值和提交意图。 */
 export function SelectRow({options, value, onChange, disabled, ...row}: RowLabel & {
-  options: readonly Option[]; value?: SettingValue; onChange: (value: SettingValue) => void; disabled?: boolean;
+  options: readonly Option[]; value?: SettingValue; onChange: (value: SettingValue) => unknown; disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const {pending, error, send} = useIntent(onChange);
   // 暂时禁用也应结束本次选择，重新联网时等待用户再次点击。
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   return <>
-    <SettingRow {...row} aria-haspopup="dialog" aria-expanded={open && !disabled} disabled={disabled}
-      summary={options.find(option => option.value === value)?.label ?? "尚未同步"} onClick={() => setOpen(true)}/>
+    <SettingRow {...row} aria-haspopup="dialog" aria-expanded={open && !disabled} disabled={disabled} aria-disabled={disabled || pending !== undefined}
+      aria-busy={pending !== undefined}
+      summary={<>{options.find(option => option.value === value)?.label ?? "尚未同步"}
+        {pending !== undefined && " · 等待设备确认…"}{error && <span role="alert">{error}</span>}</>} onClick={() => { if (pending === undefined) setOpen(true); }}/>
     <BottomSheet open={open && !disabled} onOpenChange={setOpen} title={row.label}>
       <div className="cui-card">{options.map((option, index) =>
         <SettingRow key={index} label={option.label} aria-pressed={option.value === value}
           trailing={option.value === value ? <Check aria-hidden="true"/> : null}
-          onClick={() => { setOpen(false); if (option.value !== value) onChange(option.value); }}/>)}</div>
+          onClick={() => { setOpen(false); if (!disabled && option.value !== value) send(option.value); }}/>)}</div>
     </BottomSheet>
   </>;
-}
-
-/** 拖动只修改草稿，点击应用才提交一次。实际值或取值范围变化会丢弃过期草稿。 */
-export function SliderRow(props: RowLabel & {
-  value?: number; min: number; max: number; step?: number; unit?: string; disabled?: boolean; onApply: (v: number) => void;
-}) {
-  const { value, min, max, step } = props;
-  if (value == null || !Number.isFinite(value) || value < min || value > max)
-    return <SettingRow label={props.label} icon={props.icon} disabled trailing="尚未同步"/>;
-  return <SliderDraft key={[value,min,max,step].join(":")} {...props} value={value}/>;
-}
-
-function SliderDraft({label, value, min, max, step = 1, unit = "", onApply, disabled, icon: Icon}: {
-  label: string; icon?: LucideIcon; value: number; min: number; max: number; step?: number;
-  unit?: string; disabled?: boolean; onApply: (v: number) => void;
-}) {
-  const [draft, setDraft] = useState(value);
-  const id = useId();
-  return <div className="cui-row cui-slider">
-    {Icon && <span className="cui-icon"><Icon aria-hidden="true"/></span>}
-    <div className="cui-label"><label htmlFor={id}>{label} · {draft}{unit}</label>
-      <input id={id} type="range" min={min} max={max} step={step} value={draft} disabled={disabled}
-        aria-valuetext={draft + unit} onChange={e => setDraft(e.target.valueAsNumber)}/>
-      {draft !== value && <div className="cui-apply"><small>当前 {value}{unit}</small>
-        <ActionButton disabled={disabled} onClick={() => onApply(draft)}>应用</ActionButton></div>}
-    </div>
-  </div>;
 }
 
 /** 输入框与标签、错误说明一一对应，保留业务侧原有输入约束。 */
@@ -172,18 +161,29 @@ export function ActionButton({variant = "primary", busy, disabled, className = "
     aria-busy={busy || undefined} disabled={busy || disabled}/>;
 }
 
+/** 由页面提供系统返回订阅；浮层后注册，优先消费当前返回操作。 */
+export const SettingsBack = createContext<((handle: () => boolean) => () => void) | undefined>(undefined);
+
 interface OverlayProps {
+  container?: HTMLElement;
   className?: string;
   open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string;
   trigger?: ReactNode; busy?: boolean; children?: ReactNode;
 }
 
 /** 受控弹层保留触发位置，异步提交期间不允许误关闭。 */
-function Overlay({open, onOpenChange, title, description, children, trigger, busy, sheet, className}: OverlayProps & {sheet?: boolean}) {
+function Overlay({open, onOpenChange, title, description, children, trigger, busy, sheet, className, container}: OverlayProps & {sheet?: boolean}) {
   const previous = useRef<HTMLElement | null>(null);
-  return <Dialog.Root open={open} onOpenChange={next => { if (!busy) onOpenChange(next); }}>
+  const [anchor, setAnchor] = useState<HTMLTemplateElement | null>(null);
+  const subscribe = useContext(SettingsBack);
+  useEffect(() => {
+    if (open) return subscribe?.(() => { if (!busy) onOpenChange(false); return true; });
+  }, [open, busy, subscribe, onOpenChange]);
+  // 自动选择当前实例的主题根，避免修改 body，在多个控制台并存时仍可独立切换主题。
+  const target = container ?? anchor?.closest<HTMLElement>("[data-cui-theme]") ?? anchor?.parentElement;
+  return <><template ref={setAnchor}/><Dialog.Root open={open} onOpenChange={next => { if (!busy) onOpenChange(next); }}>
     {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
-    <Dialog.Portal>
+    {anchor && <Dialog.Portal container={target}>
       <Dialog.Overlay className="cui-overlay"/>
       <Dialog.Content className={(sheet ? "cui-panel cui-sheet" : "cui-panel") + (className ? " " + className : "")}
         role={sheet ? "dialog" : "alertdialog"}
@@ -199,8 +199,8 @@ function Overlay({open, onOpenChange, title, description, children, trigger, bus
         {description && <Dialog.Description>{description}</Dialog.Description>}
         {children}
       </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>;
+    </Dialog.Portal>}
+  </Dialog.Root></>;
 }
 
 export function BottomSheet(props: OverlayProps) {
@@ -223,4 +223,31 @@ export function ConfirmDialog({confirmLabel, onConfirm, cancelLabel = "取消", 
 export function StatusView({children, error, onRetry}: {children: ReactNode; error?: boolean; onRetry?: () => void}) {
   return <div className="cui-status" role={error ? "alert" : "status"}>{children}
     {onRetry && <ActionButton variant="secondary" onClick={onRetry}>重试</ActionButton>}</div>;
+}
+
+/** 数值输入允许清空草稿，提交时由表单使用原生值域和步长校验。 */
+export function NumberField(props: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {label: string; error?: string}) {
+  return <TextField inputMode="decimal" {...props} type="number"/>;
+}
+
+/** 时间使用本地时刻字符串，不隐式转换时区。 */
+export function TimeField(props: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {label: string; error?: string}) {
+  return <TextField {...props} type="time"/>;
+}
+
+/** 起止顺序与跨日规则交由产品判定。 */
+export function TimeRangeField({label, value, onChange, disabled, error}: {
+  label: string; value: readonly [string, string]; onChange: (value: [string, string]) => void; disabled?: boolean; error?: string;
+}) {
+  return <fieldset className="cui-time-range" disabled={disabled}>
+    <legend>{label}</legend>
+    <TimeField label="开始时间" value={value[0]} onChange={e => onChange([e.target.value, value[1]])}/>
+    <TimeField label="结束时间" value={value[1]} onChange={e => onChange([value[0], e.target.value])}/>
+    {error && <StatusView error>{error}</StatusView>}
+  </fieldset>;
+}
+
+/** 置于滚动区域之后，避免按钮遮挡最后一行或系统安全区。 */
+export function BottomActions({children}: {children: ReactNode}) {
+  return <div className="cui-buttons cui-bottom-actions">{children}</div>;
 }

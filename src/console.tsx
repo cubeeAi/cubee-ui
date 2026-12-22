@@ -1,12 +1,13 @@
 import { createRoot } from "react-dom/client";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState,
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type ButtonHTMLAttributes, type ComponentType, type ReactNode, type RefObject } from "react";
 import { createMemoryRouter, RouterProvider, useLocation, useNavigate } from "react-router-dom";
 import { Cpu, Share2, Trash2 } from "lucide-react";
 import type { CommandProgress, ConsoleSdk, Mount } from "@cubee-slide/cubee-console-sdk";
 import { CubeeProvider, useConsoleSdk, useProperty } from "@cubee-slide/cubee-console-sdk/react";
 import { ProductImage } from "./product.js";
-import { DeviceIdentityCard as Identity, SettingsGroup, SettingRow } from "./react.js";
+import { settingsError, type Settings } from "./index.js";
+import { DeviceSettingsPage, type DeviceSettingsPageProps, type ProductPage, DeviceIdentityCard as Identity, SettingsGroup, SettingRow, StatusView } from "./react.js";
 export { Root as Dialog, Content as DialogContent, Title as DialogTitle, Overlay as DialogOverlay,
   Portal as DialogPortal, Description as DialogDescription, Trigger as DialogTrigger } from "@radix-ui/react-dialog";
 export { SettingsGroup, SettingRow, InformationRow, SettingsPage as SettingsLayout, ConfirmDialog as SettingsConfirmDialog } from "./react.js";
@@ -21,7 +22,7 @@ export interface DeviceResponse {
   model?: string | null;
   productIcon?: string | null;
   productKey?: string;
-  access?: {owner: boolean; bound: boolean; scopes: string[]; sharedByName?: string | null};
+  access?: {owner: boolean; bound: boolean; scopes: string[]; sources?: string[]; sharedByName?: string | null};
   canWrite(id: string): boolean;
   canInvoke(id: string): boolean;
 }
@@ -86,11 +87,6 @@ function Screen({View, options, base}: {View: ComponentType<DetailProps>; option
     const off = options.events?.map(id => sdk.device.onEvent(id, event => setEvent(event as DeviceEventSummary)));
     return () => off?.forEach(dispose => dispose());
   }, [sdk, options]);
-  useEffect(() => sdk.onBack(() => {
-    if (!path && !search) return false;
-    navigate(-1);
-    return true;
-  }), [sdk, path, search, navigate]);
   useEffect(() => {
     if (pathname === "/devices") { sdk.close(); return; }
     if (!options.systemRoutes?.includes(path)) return;
@@ -118,9 +114,28 @@ export function mountProduct(View: ComponentType<DetailProps>, options: Options 
     const base = "/devices/" + encodeURIComponent(sdk.device.getInfo().deviceId);
     const router = createMemoryRouter([{path: "*", element: <Screen View={View} options={options} base={base}/>}],
       {initialEntries: [base]});
+    // 先注册路由兜底，后打开的子页和弹层优先处理系统返回。
+    const offBack = sdk.onBack(() => {
+      const {pathname, search} = router.state.location;
+      if (pathname === base && !search) return false;
+      void router.navigate(-1);
+      return true;
+    });
     const app = createRoot(root);
     app.render(<CubeeProvider sdk={sdk}><RouterProvider router={router}/></CubeeProvider>);
-    return () => { router.dispose(); app.unmount(); };
+    let active = true;
+    const offLife = sdk.onLifecycle(event => {
+      if (event === "revoked" || event === "leave") dispose();
+    });
+    function dispose() {
+      if (!active) return;
+      active = false;
+      offLife();
+      offBack();
+      router.dispose();
+      app.unmount();
+    }
+    return dispose;
   };
 }
 
@@ -132,14 +147,32 @@ export function useDevicePropertyControl<T>(options: {
   const sdk = useConsoleSdk();
   const {set, result, target, loading, error} = useProperty<T>(options.identifier);
   const [accepted, setAccepted] = useState(false);
-  useEffect(() => sdk.onCommand(progress => setAccepted(["accepted", "syncing"].includes(progress.status))), [sdk]);
+  // SDK v2 每个会话同一时刻只有一个在途命令。只在本次 set 期间关联请求，最终结果仍取自 set。
+  const active = useRef<{reqId?: string}>();
+  useEffect(() => {
+    setAccepted(false);
+    const stop = sdk.onCommand(progress => {
+      const request = active.current;
+      if (!request || (request.reqId && request.reqId !== progress.reqId)) return;
+      if (progress.status === "submitted") request.reqId = progress.reqId;
+      if (progress.reqId === request.reqId && (progress.status === "accepted" || progress.status === "syncing"))
+        setAccepted(true);
+    });
+    return () => { active.current = undefined; stop(); };
+  }, [sdk, options.identifier]);
   const success = result?.status === "confirmed";
   const message = error || (target === undefined ? "" : loading
     ? (accepted ? options.acceptedMessage(target) : options.pendingMessage(target))
     : success ? options.confirmedMessage(target) : "");
   return {busy: loading, target: loading ? target ?? null : null, message,
     tone: error ? "error" : success ? "success" : "info",
-    execute: async (value: T) => { setAccepted(false); await set(value); }};
+    execute: async (value: T) => {
+      if (active.current) return;
+      const request = active.current = {};
+      setAccepted(false);
+      try { await set(value); }
+      finally { if (active.current === request) active.current = undefined; }
+    }};
 }
 
 export function useDelayedLoading(loading: boolean) {
@@ -178,13 +211,24 @@ export function DeviceIdentityCard({device, product, fallback, ProductImage: Ima
 
 const RemovalContext = createContext<{device: DeviceResponse; disabled: boolean} | null>(null);
 
-/** 机主的两个操作共用设置组和忙碌状态，保留行间分隔线和图标对齐。 */
+/** 直接分享接收者只能前往宿主设置中移除，不能请求机主删除确认。 */
+function canRemoveShared(access: DeviceResponse["access"]) {
+  return access?.owner === false && access.bound === false &&
+    access.sources?.includes("DIRECT") && !access.sources.includes("HOME");
+}
+
+/** 只使用宿主明确提供的来源和能力，不从分享者名称推断权限。 */
 export function DeviceSharingSettingsGroup({device, children, removalDisabled = false}: {
   device: DeviceResponse; children: ReactNode; removalDisabled?: boolean; sharingFrom?: string;
 }) {
   const sdk = useConsoleSdk();
   const {pushToast} = useToast();
-  if (!device.access?.owner || !device.access.bound) return null;
+  if (canRemoveShared(device.access) && sdk.capabilities.get("system.openSettings").available)
+    return <SettingsGroup title="设备管理">
+      <SettingRow icon={Trash2} disabled={removalDisabled} label="移除设备" danger
+        onClick={() => void sdk.system.openSettings().catch(e => pushToast(getErrorMessage(e, "无法打开移除设置"), "error"))}/>
+    </SettingsGroup>;
+  if (!device.access?.owner || !device.access.bound || !sdk.capabilities.get("system.navigate").available) return null;
   return <SettingsGroup title="设备管理">
     <SettingRow icon={Share2} disabled={removalDisabled} label="分享设备"
       onClick={() => void sdk.system.navigate("sharing").catch(e => pushToast(getErrorMessage(e, "分享不可用"), "error"))}/>
@@ -198,9 +242,42 @@ export function DeviceDeleteRow({device}: {device?: DeviceResponse}) {
   const {pushToast} = useToast();
   const group = useContext(RemovalContext);
   const access = (device ?? group?.device)?.access;
-  if (!access?.owner || !access.bound) return null;
+  if (!access?.owner || !access.bound || !sdk.capabilities.get("system.navigate").available) return null;
   return <SettingRow icon={Trash2} label="删除设备" danger disabled={group?.disabled}
     onClick={() => void sdk.system.navigate("settings/remove").catch(e => pushToast(getErrorMessage(e, "无法打开删除确认"), "error"))}/>;
+}
+
+/** 从当前 SDK 会话取得读写范围与宿主入口。产品代码仅注册页面，不接收外部跳转地址。 */
+export function ConsoleSettingsPage({device, settings, pages = [], renderField, children, onBack, onRefresh}: {
+  device: DeviceResponse; settings: Settings;
+  pages?: readonly (ProductPage & {required?: readonly string[]})[];
+  renderField?: NonNullable<DeviceSettingsPageProps["fields"]>["renderField"];
+  children?: ReactNode; onBack?: () => void; onRefresh?: DeviceSettingsPageProps["onRefresh"];
+}) {
+  const sdk = useConsoleSdk();
+  const {pushToast} = useToast();
+  const [, setCapabilities] = useState(0);
+  useEffect(() => sdk.capabilities.subscribe(() => setCapabilities(n => n + 1)), [sdk]);
+  const matches = () => sdk.device.getInfo().deviceId === device.deviceId;
+  if (!matches()) return null;
+  const invalid = settingsError(settings);
+  if (invalid) return <StatusView error>{invalid}</StatusView>;
+  const properties = settings.groups.flatMap(group => group.items.flatMap(item =>
+    item.type === "page" ? item.groups.flatMap(g => g.items.map(i => i.property)) :
+      item.type === "productPage" ? [] : [item.property]));
+  const registered = pages.map(page => ({...page, canOpen: () => matches() &&
+    (page.required ?? []).every(name => sdk.capabilities.get(name).available) && page.canOpen()}));
+  const info = () => void sdk.system.navigate("settings/info")
+    .catch(e => pushToast(getErrorMessage(e, "无法打开设备信息"), "error"));
+  return <DeviceSettingsPage sessionKey={device.deviceId} onBack={onBack} onRefresh={onRefresh}
+    subscribeBack={sdk.onBack} pages={registered} identity={<DeviceIdentityCard device={device}/>}
+    onInfo={sdk.capabilities.get("system.navigate").available ? info : undefined}
+    management={<DeviceSharingSettingsGroup device={device}><DeviceDeleteRow/></DeviceSharingSettingsGroup>}
+    fields={{settings, read:properties.filter(sdk.device.canRead), write:properties.filter(sdk.device.canWrite),
+      disabled:!device.online, telemetry:device.telemetry, renderField,
+      onWrite:(id, value) => sdk.device.setProperty(id, value)}}>
+    {children}
+  </DeviceSettingsPage>;
 }
 
 export function formatRelativeTime(iso: string | null | undefined): string {

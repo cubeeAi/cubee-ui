@@ -129,3 +129,213 @@ test("设备图缺失时保留通用图标，加载失败时使用产品自定�
   assert.equal(query(".cui-avatar").textContent,"备用");
   await act(()=>root.unmount());
 });
+
+const pointer = (type, id=1) => act(() => {
+  const event = new window.MouseEvent(type,{bubbles:true});
+  Object.defineProperty(event,"pointerId",{value:id});
+  query("input").dispatchEvent(event);
+});
+const key = (type, key="ArrowRight") => act(() =>
+  {query("input").dispatchEvent(new window.KeyboardEvent(type,{key,bubbles:true}));});
+
+test("松手只提交最终小数一次，等待锁定，拒绝和超时恢复已知值，撤权丢弃迟到回执",async()=>{
+  const root=createRoot(query("main"));
+  const calls=[];
+  let finish;
+  const render=(extra={})=>act(()=>root.render(h(SliderRow,{min:0,max:1,step:0.1,value:0,commit:"release",
+    label:"范围",onApply:value=>{calls.push(value);return new Promise(resolve=>{finish=resolve;});},...extra})));
+  await render();
+  await pointer("pointerdown");
+  for (const n of [0.1,0.2,0.7]) await drag(n);
+  assert.deepEqual(calls,[]);
+  await pointer("pointerup");
+  assert.equal(query(".cui-slider").ariaBusy,"true");
+  assert.match(query('[role="status"]').textContent,/当前 0.*→0.7/);
+  await pointer("pointerdown");await drag(1);await pointer("pointerup");
+  assert.deepEqual(calls,[0.7]);
+  await act(async()=>finish({status:"failed",message:"设备忙，请稍后再试"}));
+  assert.equal(query("input").value,"0");
+  assert.match(query('[role="alert"]').textContent,/设备忙/);
+  await pointer("pointerdown");await drag(1);await pointer("pointerup");
+  await act(async()=>finish({status:"unknown"}));
+  assert.match(query('[role="alert"]').textContent,/核对设备状态/);
+  await pointer("pointerdown");await drag(0.5);await pointer("pointerup");
+  await render({readOnly:true});
+  await act(async()=>finish({status:"failed",message:"过期"}));
+  assert.equal(query('[role="alert"]'),null);
+  assert.ok(query("input").disabled);
+  assert.deepEqual(calls,[0.7,1,0.5]);
+  await act(()=>root.unmount());
+});
+
+test("拖回原点、手势取消、禁用、换会话和卸载均不补发，键盘连按只提交一次",async()=>{
+  const root=createRoot(query("main"));
+  const sent=[];
+  const render=(extra={})=>act(()=>root.render(h(SliderRow,{label:"音量",min:0,max:100,value:65,commit:"release",
+    onApply:v=>sent.push(v),...extra})));
+  await render();
+  for(const action of ["reset","pointercancel","lostpointercapture","disabled","session"]) {
+    await pointer("pointerdown");await drag(100);
+    if(action==="reset") await drag(65);
+    else if(action==="disabled") {await render({disabled:true});await render();}
+    else if(action==="session") await render({sessionKey:"new"});
+    else await pointer(action);
+    await pointer("pointerup");
+    assert.equal(query("input").value,"65");
+  }
+  assert.deepEqual(sent,[]);
+  for (const value of [66,67,68]) {await key("keydown");await drag(value);await key("keyup");}
+  assert.deepEqual(sent,[]);
+  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,300));});
+  assert.deepEqual(sent,[68]);
+  await key("keydown");await drag(77);await key("keyup");
+  await act(()=>root.unmount());
+  await new Promise(resolve=>setTimeout(resolve,300));
+  assert.deepEqual(sent,[68]);
+});
+
+test("应用与恢复位置固定，遥测确认后保留焦点，其他字段写入不丢失草稿",async()=>{
+  const root=createRoot(query("main"));
+  const sent=[];
+  const render=(value=65)=>act(()=>root.render(h(SliderRow,{label:"亮度",value,min:0,max:100,commit:"apply",
+    onApply:n=>sent.push(n)})));
+  await render();
+  const input=query("input"),apply=query(".cui-apply button"),reset=query('[data-variant="secondary"]');
+  assert.ok(apply.disabled && reset.disabled);
+  await drag(66);
+  await act(()=>reset.click());
+  assert.equal(input.value,"65");
+  await drag(67);
+  assert.deepEqual(sent,[]);
+  await act(()=>apply.click());
+  await render(67);
+  assert.deepEqual(sent,[67]);
+  assert.equal(query(".cui-apply button"),apply);
+  assert.equal(document.activeElement,input);
+  await act(()=>root.unmount());
+});
+
+test("弹层使用实例主题，未选项不带箭头，确认框可指定容器",async()=>{
+  const {ConfirmDialog}=await import("@cubee-slide/cubee-ui/react");
+  const root=createRoot(query("main"));
+  await act(()=>root.render(h("section",{"data-cui-theme":"dark"},h(SelectRow,{label:"模式",
+    value:2,options:[{label:"阅读",value:1},{label:"夜间",value:2}],onChange(){}}))));
+  await act(()=>query('[aria-haspopup="dialog"]').click());
+  assert.ok(query('section[data-cui-theme=dark] [role=dialog]'));
+  assert.equal(query('[aria-pressed=false] svg'),null);
+  assert.ok(query('[aria-pressed=true] .lucide-check'));
+  assert.equal(document.body.dataset.cuiTheme,undefined);
+  const container=document.createElement("aside");
+  document.body.append(container);
+  await act(()=>root.render(h(ConfirmDialog,{container,title:"确认",open:true,description:"放弃修改？",
+    confirmLabel:"放弃",onConfirm(){},onOpenChange(){}})));
+  assert.ok(container.querySelector('[role=alertdialog]'));
+  await act(()=>root.unmount());
+  container.remove();
+});
+
+test("混合设置复用首页，返回保护未保存修改，撤销能力立即关闭页面并清理订阅",async()=>{
+  const {mountProduct,ConsoleSettingsPage}=await import("@cubee-slide/cubee-ui/console");
+  const {createConsoleHost}=await import("@cubee-slide/cubee-console-sdk");
+  const {useEffect}=await import("react");
+  const permissions={read:["level"],write:[]};
+  const capability={supported:true,authorized:true,available:true};
+  const host=createConsoleHost({deviceId:"d",name:"设备",permissions,snapshot:{online:true,telemetry:{level:0}},
+    capabilities:{"media.live":capability},close(){assert.fail("不应退出控制台");},reportError(){assert.fail();}},
+    permissions,{required:[],optional:["media.live"]});
+  const settings={version:1,groups:[{title:"功能",items:[
+    {type:"info",property:"level",label:"档位"},{type:"productPage",pageId:"edit",label:"编辑"}]}]};
+  let allowed=true,disposed=0;
+  function Editor({setDirty}){
+    useEffect(()=>()=>{disposed++;},[]);
+    return h("button",{id:"dirty",onClick:()=>setDirty(true)},"修改");
+  }
+  const mount=mountProduct(({device})=>h(ConsoleSettingsPage,{device,settings,
+    pages:[{id:"edit",canOpen:()=>allowed,required:["media.live"],component:Editor}],
+    renderField:()=>h("span",null,"替换档位")},h("div",null,"扩展分组")));
+  let stop;
+  await act(()=>{stop=mount(query("main"),host.sdk);});
+  assert.match(query("main").textContent,/替换档位编辑扩展分组/);
+  const scroll=query(".cui-scroll"),open=query(".cui-row");
+  scroll.scrollTop=150;
+  allowed=false;
+  await act(()=>open.click());
+  assert.equal(query("#dirty"),null);
+  allowed=true;
+  open.focus();
+  await act(()=>open.click());
+  assert.equal(document.querySelectorAll(".cui-identity").length,1);
+  await act(()=>query("#dirty").click());
+  await act(()=>host.back());
+  assert.match(query('[role="alertdialog"]').textContent,/放弃未保存/);
+  await act(()=>host.back());
+  assert.ok(!query('[role="alertdialog"]'),"弹窗仍在");
+  assert.ok(query("#dirty"));
+  await act(()=>host.back());
+  await act(()=>query('[data-variant="danger"]').click());
+  assert.equal(disposed,1);
+  assert.ok(document.activeElement===open,"焦点落在 "+document.activeElement.tagName);
+  assert.equal(query(".cui-scroll").scrollTop,150);
+  await act(()=>open.click());
+  await act(()=>host.updateCapabilities({}));
+  assert.equal(disposed,2);
+  assert.ok(!query(".cui-row"),"仍有可见的行");
+  await act(()=>host.dispose("revoked"));
+  assert.equal(query("main").textContent,"");
+  await act(()=>stop());
+});
+
+test("直接分享接收者只请求宿主设置，家庭成员及无权账号无管理操作",async()=>{
+  const {mountProduct,DeviceSharingSettingsGroup,DeviceDeleteRow}=await import("@cubee-slide/cubee-ui/console");
+  const {createConsoleHost}=await import("@cubee-slide/cubee-console-sdk");
+  const permissions={read:[],write:[]},routes=[];
+  const capability={supported:true,authorized:true,available:true};
+  for(const sources of [["DIRECT"],["HOME"],["DIRECT","HOME"],[]]) {
+    const host=createConsoleHost({deviceId:"d",name:"设备",permissions,snapshot:{online:true,telemetry:{}},
+      deviceInfo:{access:{owner:false,bound:false,scopes:[],sources}},
+      capabilities:{"system.openSettings":capability,"system.navigate":capability},
+      system:{openSettings:async()=>routes.push("settings"),navigate:async path=>routes.push(path)},
+      close(){},reportError(){assert.fail();}},permissions,{required:["system.openSettings","system.navigate"],optional:[]});
+    const mount=mountProduct(({device})=>h(DeviceSharingSettingsGroup,{device},h(DeviceDeleteRow)));
+    let stop;
+    await act(()=>{stop=mount(query("main"),host.sdk);});
+    assert.equal(query("main").textContent,sources.join()==="DIRECT"?"设备管理移除设备":"");
+    await act(()=>query(".cui-row")?.click());
+    await act(()=>{stop();host.dispose();});
+  }
+  assert.deepEqual(routes,["settings"]);
+});
+
+test("属性进度绑定本次请求，外部回执与迟到事件不更新当前控件",async()=>{
+  const {mountProduct,useDevicePropertyControl}=await import("@cubee-slide/cubee-ui/console");
+  const {createConsoleHost}=await import("@cubee-slide/cubee-console-sdk");
+  const permissions={read:["n"],write:["n"]};
+  let finish,dispatch;
+  const host=createConsoleHost({deviceId:"d",name:"D",permissions,snapshot:{online:true,telemetry:{n:1}},
+    submit(type,id,v,notify){notify({reqId:"mine",status:"submitted"});return new Promise(r=>{finish=r;});},
+    close(){},reportError(){assert.fail();}},permissions);
+  const listeners=new Set();
+  const sdk={...host.sdk,onCommand:fn=>{
+    listeners.add(fn);const off=host.sdk.onCommand(fn);
+    return ()=>{listeners.delete(fn);off();};
+  }};
+  const mount=mountProduct(()=>{
+    const {execute,message}=useDevicePropertyControl({identifier:"n",pendingMessage:()=>"发送",
+      acceptedMessage:()=>"等待",confirmedMessage:()=>"已确认"});
+    dispatch=execute;
+    return h("span",null,message);
+  });
+  let stop,task;
+  await act(()=>{stop=mount(query("main"),sdk);});
+  await act(()=>{task=dispatch(2);});
+  const progress=reqId=>act(()=>{for(const send of listeners)send({reqId,status:"accepted"});});
+  await progress("other");
+  assert.equal(query("main").textContent,"发送");
+  await progress("mine");
+  assert.equal(query("main").textContent,"等待");
+  await act(async()=>{finish({reqId:"mine",status:"unknown",message:"请核对设备状态"});await task;});
+  await progress("mine");
+  assert.equal(query("main").textContent,"请核对设备状态");
+  await act(()=>{stop();host.dispose();});
+  assert.equal(listeners.size,0);
+});
