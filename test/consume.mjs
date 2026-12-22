@@ -25,7 +25,7 @@ try{
   const installed=JSON.parse(await readFile(file("node_modules/"+pkg.name+"/package.json")));
   assert.equal(installed.version,pkg.version);
   for(const path of [".","./styles.css","./react","./product","./console"]) assert.ok(installed.exports[path],path);
-  const readme=await readFile(file("node_modules/"+pkg.name+"/README.md"),"utf8");
+  const readme=(await readFile(file("node_modules/"+pkg.name+"/README.md"),"utf8")).replaceAll("\r\n","\n");
   assert.ok(readme.includes(filename));
   for(const [ext,name] of [["ts","detail.ts"],["tsx","App.tsx"]]){
     const example=readme.split("```"+ext+"\n")[1]?.split("```")[0];
