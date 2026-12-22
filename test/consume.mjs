@@ -23,7 +23,7 @@ try{
   npm(root,"install","--prefer-offline","--ignore-scripts","--no-audit","--no-fund",process.argv.includes("--registry")
     ?pkg.name+"@"+pkg.version:"./"+filename,
     "typescript@5.9.3","react@18.3.1","react-dom@18.3.1","@types/react@18.3.12","@types/react-dom@18.3.1",
-    "@cubee-slide/cubee-console-sdk@2.0.0","react-router-dom@7.18.4","esbuild@0.25.12");
+    "@cubee-slide/cubee-console-sdk@2.1.0","react-router-dom@7.18.4","esbuild@0.25.12");
   const require=createRequire(file("package.json"));
   const installed=JSON.parse(await readFile(file("node_modules/"+pkg.name+"/package.json")));
   assert.equal(installed.version,pkg.version);

@@ -1,3 +1,5 @@
+export * from "./device-info.js";
+
 /** 当前产品可以在系统设置中声明的图标。声明入口不加载 React、样式或设备连接。 */
 export const settingIcons = ["sun", "brightness", "power", "volume", "clock", "palette", "wifi", "bell", "info", "sliders"] as const;
 export type SettingIcon = typeof settingIcons[number];

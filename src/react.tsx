@@ -6,6 +6,7 @@ import type { Option, SettingValue } from "./index.js";
 
 import { useIntent } from "./intent.js";
 
+export { DeviceInfoGroups, WifiInformationRow } from "./info-groups.js";
 export { SliderRow, type SliderRowProps } from "./slider.js";
 export { DeviceSettingsPage, type DeviceSettingsPageProps, type ProductPage, type ProductPageProps } from "./device-settings.js";
 export { SettingsFields, type SettingsFieldsProps } from "./fields.js";

@@ -41,7 +41,12 @@ export interface DetailProps {
   hasUpdate: boolean;
 }
 
-type Options = { events?: string[]; systemRoutes?: string[] };
+type Options = {
+  events?: string[];
+  systemRoutes?: string[];
+  /** 从宿主直达产品子页时，在本次内存路由中选择起点，退出后交还宿主。 */
+  initialPath?: string;
+};
 type Tone = "error" | "warning" | "success" | "info";
 const Toast = createContext<{pushToast(text: string, tone?: Tone): void} | null>(null);
 export function useToast() {
@@ -88,18 +93,19 @@ function Screen({View, options, base}: {View: ComponentType<DetailProps>; option
     return () => off?.forEach(dispose => dispose());
   }, [sdk, options]);
   useEffect(() => {
-    if (pathname === "/devices") { sdk.close(); return; }
+    if (pathname === "/devices" || (options.initialPath && pathname === base && !search)) { sdk.close(); return; }
     if (!options.systemRoutes?.includes(path)) return;
     const task = path === "settings" ? sdk.system.openSettings() : sdk.system.navigate(path);
     void task.catch(e => feedback.pushToast(getErrorMessage(e, "无法打开系统页面"), "error"));
     navigate(-1);
-  }, [sdk, path, pathname, options, feedback, navigate]);
+  }, [sdk, path, pathname, search, base, options, feedback, navigate]);
   const onRefresh = useCallback(async () => {
     if (sdk.capabilities.get("device.refresh").available) await sdk.system.request("device.refresh");
     const latest = snapshot(sdk);
     update(latest);
     return latest;
   }, [sdk]);
+  if (options.initialPath && pathname === base && !search) return null;
   return <Toast.Provider value={feedback}>
     <View device={device} path={path} section={path.split("/").pop() || "home"} commandStatus={commandStatus}
       onRefresh={onRefresh} ProductImage={ProductImage} deviceEvent={deviceEvent}
@@ -112,12 +118,14 @@ function Screen({View, options, base}: {View: ComponentType<DetailProps>; option
 export function mountProduct(View: ComponentType<DetailProps>, options: Options = {}): Mount {
   return (root, sdk) => {
     const base = "/devices/" + encodeURIComponent(sdk.device.getInfo().deviceId);
+    const path = options.initialPath;
+    const start = path ? base + (path.startsWith("?") ? "" : "/") + path : base;
     const router = createMemoryRouter([{path: "*", element: <Screen View={View} options={options} base={base}/>}],
-      {initialEntries: [base]});
+      {initialEntries: path ? [base, start] : [base]});
     // 先注册路由兜底，后打开的子页和弹层优先处理系统返回。
     const offBack = sdk.onBack(() => {
       const {pathname, search} = router.state.location;
-      if (pathname === base && !search) return false;
+      if (pathname + search === start || pathname === base && !search) return false;
       void router.navigate(-1);
       return true;
     });
