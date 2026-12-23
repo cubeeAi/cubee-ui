@@ -1,0 +1,167 @@
+/* 月历按 7 列自然伸缩，默认 358 宽时每列 48；标记不占用点击区域。 */
+.cui-calendar, .cui-picker, .cui-weekdays, .cui-schedule, .cui-countdown, .cui-date-nav {
+  width:100%; color:var(--cui-text); font:var(--cui-value);
+  border-radius:var(--cui-radius); background:var(--cui-surface);
+}
+.cui-calendar { padding:var(--cui-gap) clamp(0px,50% - 168px,var(--cui-gap) - 1px); }
+.cui-date-line { display:flex; align-items:center; gap:var(--cui-gap-8); flex-wrap:wrap; overflow-wrap:anywhere; }
+.cui-date-line > svg, .cui-date-line > button:not(.cui-button) svg { flex:none; width:1.375rem; height:1.375rem; }
+.cui-date-line > strong { margin-inline-end:auto; font:var(--cui-nav); }
+.cui-date-line > button:not(.cui-button), .cui-calendar-day, .cui-weekdays button {
+  display:inline-flex; justify-content:center; align-items:center; padding:0;
+  color:var(--cui-accent); font:inherit; border:0; background:transparent;
+  min-height:var(--cui-touch); min-width:var(--cui-touch); cursor:pointer; touch-action:manipulation;
+}
+.cui-date-line > button:not(.cui-button):disabled,
+.cui-calendar-day:disabled, .cui-weekdays button:disabled { cursor:default; color:var(--cui-disabled-text); }
+.cui-calendar .cui-date-line { gap:0; padding-inline-start:var(--cui-gap-8); }
+.cui-calendar .cui-date-line > strong { flex:1; }
+.cui-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.cui-calendar-grid > span { display:grid; place-items:center; min-height:var(--cui-gap-32); color:var(--cui-sub); font:var(--cui-group-title); }
+.cui-calendar-day { position:relative; min-width:0; width:var(--cui-touch); max-width:100%; color:var(--cui-text); font:var(--cui-value); }
+.cui-calendar-grid .cui-calendar-day { width:100%; }
+.cui-calendar-day[data-adjacent=true] { color:var(--cui-sub); }
+.cui-calendar-day:disabled { opacity:.42; }
+.cui-calendar-day > span, .cui-weekdays button > span {
+  display:grid; place-items:center; position:relative; min-height:max(var(--cui-gap-36),1.7em);
+  border-radius:var(--cui-radius-100); width:max(var(--cui-gap-36),1.7em); max-width:100%;
+}
+.cui-calendar-day[aria-current=date] > span { font:var(--cui-number); box-shadow:inset 0 0 0 1px currentColor; color:var(--cui-accent); }
+.cui-calendar-day[data-range]::before {
+  content:""; position:absolute; inset-inline:0; height:max(var(--cui-gap-36),1.7em); background:var(--cui-soft);
+}
+.cui-calendar-day[data-range=start]::before { inset-inline-start:50%; }
+.cui-calendar-day[data-range=end]::before { inset-inline-end:50%; }
+.cui-calendar-day[aria-pressed=true]:not([data-range=middle]) > span, .cui-weekdays button[aria-pressed=true] > span {
+  color:var(--cui-on-primary); background:var(--cui-primary); box-shadow:none;
+}
+.cui-calendar-day:focus-visible { outline:none; }
+.cui-calendar-day[aria-pressed=true]:not([data-range=middle]) > span { font:var(--cui-number); }
+.cui-calendar-day:focus-visible > span, [data-cui-focus] > .cui-calendar-day:enabled > span {
+  outline:2px solid var(--cui-accent); outline-offset:-2px;
+}
+.cui-calendar-day[aria-pressed=true]:focus-visible > span { outline-offset:1px; }
+.cui-calendar-day i, .cui-calendar-note i {
+  width:var(--cui-gap-4); height:var(--cui-gap-4); border-radius:50%; background:var(--cui-accent);
+}
+.cui-calendar-day i { position:absolute; inset-block-end:0; left:calc(50% - var(--cui-gap-2)); }
+.cui-calendar-day[aria-pressed=true] i { background:currentColor; bottom:var(--cui-gap-2); }
+.cui-calendar-note {
+  display:flex; align-items:center; gap:var(--cui-gap-8); padding-inline:var(--cui-gap-8);
+  font:var(--cui-small); color:var(--cui-sub); min-height:var(--cui-gap-36);
+}
+.cui-calendar-note:empty { display:none; }
+.cui-calendar-note[data-range=true] { color:var(--cui-accent); font:var(--cui-detail); }
+.cui-calendar-note svg { width:var(--cui-gap-18); height:var(--cui-gap-18); flex:none; }
+.cui-calendar-note i { flex:none; width:var(--cui-gap-6); height:var(--cui-gap-6); }
+.cui-date-nav { padding-inline:var(--cui-gap-4); min-height:var(--cui-row-height); border-radius:var(--cui-radius-16); gap:0; }
+.cui-date-nav > button:nth-of-type(2):not(.cui-button) { flex:1; gap:var(--cui-gap-8); color:var(--cui-text); white-space:pre-wrap; }
+.cui-date-nav > button:nth-of-type(2):not(.cui-button) svg { width:var(--cui-gap-20); height:var(--cui-gap-20); color:var(--cui-accent); }
+
+/* 日期字段以整行触发弹层，区间字段在窄屏自动折行。 */
+.cui-date-field { display:grid; gap:var(--cui-gap-8); font:var(--cui-detail); color:var(--cui-text); overflow-wrap:anywhere; }
+.cui-date-field > button {
+  display:flex; align-items:center; gap:var(--cui-gap); padding:var(--cui-gap-8) var(--cui-inset);
+  background:var(--cui-surface); color:inherit; font:var(--cui-body); text-align:start;
+  border:1px solid var(--cui-border); border-radius:var(--cui-radius-12); min-height:var(--cui-control);
+}
+.cui-date-field > button svg { flex:none; color:var(--cui-accent); }
+.cui-date-field > button:disabled { color:var(--cui-readonly); background:var(--cui-disabled); }
+.cui-date-field > button:disabled svg { color:inherit; }
+.cui-date-field > button svg:last-child { color:var(--cui-sub); margin-inline-start:auto; width:var(--cui-gap-20); height:var(--cui-gap-20); }
+.cui-date-field > button span[data-empty=true] { color:var(--cui-sub); }
+.cui-date-field > button:focus-visible, [data-cui-focus] > .cui-date-field > button:enabled,
+.cui-date-range[data-pending=true] .cui-date-field:last-child > button { border:2px solid var(--cui-accent); outline:none; }
+.cui-date-field > button[aria-invalid=true] { border:2px solid var(--cui-error); }
+.cui-date-field > button[aria-invalid=true]:focus-visible { outline:2px solid var(--cui-accent); outline-offset:2px; }
+.cui-date-range { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9rem,40%)),1fr)); gap:var(--cui-gap-8) var(--cui-gap); container-type:inline-size; }
+.cui-date-range .cui-date-field { align-content:start; }
+/* 两列时错误独占一整行，窄屏下则紧跟它所说明的日期。 */
+@container (min-width:calc(18rem + 12px)) {
+  .cui-date-range .cui-date-field { display:contents; }
+  .cui-date-range label { grid-row:1; align-self:end; font:var(--cui-detail); color:var(--cui-text); }
+  .cui-date-range .cui-date-field > button { grid-row:2; }
+  .cui-date-range small { grid-column:1/-1; }
+}
+.cui-date-range .cui-date-field > button { padding-inline:var(--cui-gap-10); gap:var(--cui-gap-8); font:var(--cui-value); }
+.cui-date-range .cui-date-field svg:last-child { display:none; }
+.cui-date-range .cui-date-field svg { width:var(--cui-gap-20); height:var(--cui-gap-20); }
+.cui-picker, .cui-countdown { display:grid; padding:var(--cui-inset); gap:var(--cui-gap); }
+.cui-picker { background:var(--cui-overlay-surface); grid-template-columns:minmax(0,1fr); }
+.cui-picker > .cui-date-line { min-height:var(--cui-gap-28); }
+.cui-picker > .cui-picker-header { min-height:var(--cui-touch); }
+.cui-picker-header > button:not(.cui-button) { color:var(--cui-sub); }
+.cui-picker > .cui-date-line > strong { font:var(--cui-title); }
+.cui-picker > .cui-date-line > small { margin-inline-start:auto; font:var(--cui-detail); }
+.cui-picker > .cui-calendar { background:transparent; }
+.cui-picker:has(> .cui-calendar) { padding:0; gap:0; }
+.cui-picker:has(> .cui-calendar) .cui-picker-header { min-height:calc(var(--cui-touch) + var(--cui-gap)); padding-inline:var(--cui-inset); }
+.cui-picker > .cui-buttons { align-items:center; }
+.cui-picker > .cui-buttons .cui-button + .cui-button { flex-basis:calc(7rem + var(--cui-gap-8)); }
+.cui-picker > .cui-calendar + .cui-buttons { padding:var(--cui-inset); }
+.cui-picker:has(> .cui-wheel-date) { padding-inline:var(--cui-gap); }
+.cui-sheet .cui-picker { padding:0; }
+.cui-sheet .cui-picker > .cui-calendar, .cui-sheet .cui-picker > .cui-buttons { padding-inline:0; }
+.cui-wheel-set { display:flex; align-items:center; gap:var(--cui-gap-8); padding-block:var(--cui-gap-2); }
+.cui-wheel-unit { flex:1; min-width:0; }
+.cui-wheel-column { flex:1; min-width:0; display:grid; gap:var(--cui-gap-8); text-align:center; color:var(--cui-sub); font:var(--cui-detail); }
+.cui-wheel-column .cui-number-wheel-frame { background:transparent; }
+.cui-wheel-column .cui-number-wheel [aria-selected=false] { font:var(--cui-number); }
+.cui-wheel-column .cui-number-wheel:focus-visible [aria-selected=true],
+[data-cui-focus] .cui-wheel-column [aria-disabled=false] [aria-selected=true] {
+  text-decoration:none;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-repeat:no-repeat; background-position:center bottom var(--cui-gap-4);
+  background-size:calc(var(--cui-gap-32) + var(--cui-gap-2)) var(--cui-gap-2);
+}
+.cui-wheel-column [aria-disabled=true] [aria-selected=true] { background:var(--cui-disabled); color:var(--cui-disabled-text); }
+.cui-wheel-duration [role=option]:first-child { position:relative; }
+.cui-wheel-duration [role=option]:first-child::before {
+  content:"—"; position:absolute; inset: -100% 0 100%; display:grid; place-items:center;
+  color:var(--cui-sub); font:var(--cui-number); pointer-events:none;
+}
+
+/* 周期、计划和设备上报的剩余时长 */
+.cui-weekdays, .cui-schedule { border-radius:var(--cui-radius-20); }
+.cui-weekdays { display:grid; gap:var(--cui-gap-10); padding:var(--cui-inset) clamp(0px,50% - 168px,var(--cui-gap) - 1px); }
+.cui-weekdays .cui-date-line { padding-inline:calc(var(--cui-gap-10) / 2); min-height:var(--cui-gap-24); justify-content:space-between; }
+.cui-weekdays > div:nth-child(2) { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.cui-weekdays button { min-width:0; color:var(--cui-text); }
+.cui-weekdays[data-once] button > span { color:var(--cui-sub); background:var(--cui-disabled); }
+.cui-weekdays button > span { background:var(--cui-bg); width:calc(var(--cui-gap-36) + var(--cui-gap-2)); min-height:0; aspect-ratio:1; }
+.cui-weekdays button:disabled span { opacity:.62; }
+.cui-weekdays small { color:var(--cui-accent); }
+.cui-schedule .cui-date-line small { color:var(--cui-accent); font:var(--cui-group-title); }
+.cui-schedule { overflow:hidden; }
+.cui-schedule > .cui-row::after { display:none; }
+.cui-schedule > :last-child:not(.cui-row) {
+  display:grid; text-align:start; width:100%; padding:0 var(--cui-inset) var(--cui-inset);
+  gap:var(--cui-gap-6); border:0; color:inherit; background:none;
+}
+.cui-schedule .cui-date-line > strong { font:var(--cui-wheel); }
+.cui-schedule:has([aria-checked=false]):not(:has([role=alert])) .cui-date-line > strong { color:var(--cui-sub); }
+.cui-schedule .cui-date-line svg { color:var(--cui-sub); width:var(--cui-gap-20); height:var(--cui-gap-20); }
+.cui-countdown[data-status=offline] strong { color:var(--cui-sub); }
+.cui-schedule .cui-date-line small, .cui-countdown .cui-date-line small {
+  background:var(--cui-soft); border-radius:var(--cui-radius-100); padding:calc(var(--cui-gap-10) / 2) var(--cui-gap-10);
+}
+.cui-schedule small, .cui-countdown small, .cui-picker small { color:var(--cui-sub); }
+.cui-schedule > :last-child > small, .cui-countdown > small, .cui-picker > small, .cui-weekdays small {
+  font:var(--cui-detail); font-size:.875rem; overflow-wrap:anywhere;
+}
+.cui-countdown .cui-date-line small { margin-inline-start:auto; font:var(--cui-group-title); background:var(--cui-disabled); }
+.cui-countdown[data-status=running] .cui-date-line small { color:var(--cui-accent); background:var(--cui-soft); }
+.cui-countdown .cui-date-line:nth-child(2) { min-height:calc(var(--cui-touch) + var(--cui-gap-2)); }
+.cui-countdown .cui-date-line > strong { font:800 2rem/2.5rem var(--cui-digits); font-variant-numeric:tabular-nums; }
+.cui-countdown .cui-date-line:first-child > svg { color:var(--cui-accent); width:var(--cui-gap-20); height:var(--cui-gap-20); }
+.cui-countdown .cui-date-line:nth-child(2) > svg { color:var(--cui-sub); }
+.cui-countdown[data-status=completed] .cui-date-line small { color:var(--cui-success); background:var(--cui-success-soft); }
+.cui-countdown[data-status=completed] .cui-date-line > svg.lucide-circle-check { color:var(--cui-success); }
+.cui-countdown .cui-button { min-width:5.75rem; gap:var(--cui-gap-6); padding-inline:var(--cui-gap); font:var(--cui-value); }
+.cui-countdown .cui-button svg, .cui-picker small svg { width:var(--cui-gap-18); height:var(--cui-gap-18); flex:none; }
+.cui-date-field small[role=alert], .cui-picker small[role=alert]:not(.cui-date-line) { color:var(--cui-error); font:var(--cui-small); }
+.cui-picker > small[role=alert]:not(.cui-date-line) {
+  display:flex; align-items:center; min-height:calc(var(--cui-gap-28) + var(--cui-gap-2)); gap:var(--cui-gap-6);
+}
+.cui-picker > small[role=alert]:not(.cui-date-line) svg { width:var(--cui-gap-16); height:var(--cui-gap-16); }
+:is(.cui-picker, .cui-weekdays, .cui-schedule) small[role=alert], .cui-weekdays small[data-invalid=true] { color:var(--cui-error); }

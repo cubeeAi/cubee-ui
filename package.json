@@ -1,10 +1,10 @@
 {
   "name": "@cubee-slide/cubee-ui",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "publishConfig": {
     "access": "public"
   },
-  "description": "Cubee 设备设置声明、React 组件与样式",
+  "description": "Cubee 雾青设计系统、设备设置声明与 React 控件",
   "type": "module",
   "license": "UNLICENSED",
   "repository": {
@@ -14,6 +14,7 @@
   "files": [
     "dist",
     "README.md",
+    "GUIDE.md",
     "examples/*/index.html",
     "examples/*/package.json",
     "examples/*/main.js",
@@ -31,10 +32,6 @@
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js"
     },
-    "./product": {
-      "types": "./dist/product.d.ts",
-      "import": "./dist/product.js"
-    },
     "./styles.css": "./dist/styles.css",
     "./console": {
       "types": "./dist/console.d.ts",
@@ -45,11 +42,13 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "tsc && node -e \"require('node:fs').copyFileSync('src/styles.css','dist/styles.css')\"",
+    "build": "tsc && node scripts/styles.mjs",
     "prepack": "npm run build",
     "test": "npm run build && node --test test/*.test.mjs",
-    "dev": "npm run build && vite playground --host 127.0.0.1",
-    "preview:build": "npm run build && vite build playground"
+    "dev": "vite playground --host 127.0.0.1",
+    "preview:build": "npm run build && npm run typecheck && vite build playground",
+    "typecheck": "tsc --noEmit && node scripts/props.mjs && tsc -p playground/tsconfig.json",
+    "predev": "npm run build && node scripts/props.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "1.1.6",

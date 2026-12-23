@@ -2,8 +2,8 @@ import { Cpu, MoreVertical, WifiOff } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type ImgHTMLAttributes } from "react";
 
 /** 只显示宿主提供的产品资源；加载失败后保留可访问的默认图。 */
-export function ProductImage({fallback, cacheKey: _key, ...props}: ImgHTMLAttributes<HTMLImageElement> & {
-  fallback?: ReactNode; cacheKey?: string;
+export function ProductImage({fallback, ...props}: ImgHTMLAttributes<HTMLImageElement> & {
+  fallback?: ReactNode;
 }) {
   const [failed, setFailed] = useState<string>();
   return props.src && failed !== props.src ? <img {...props} onError={event => {
@@ -43,16 +43,16 @@ export function WifiSignal({rssi, online = true, connected, size = 18, showValue
     return <span className={`cui-wifi-signal ${className}`} data-strength={level ?? "unknown"} data-connected={!disconnected}>
         {disconnected ? <WifiOff size={size} className="cui-wifi-signal-icon cui-wifi-signal-disconnected" role="img" aria-label={label}/> : <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="cui-wifi-signal-icon" role="img" aria-label={label}>
             {arcs.map((d, index) => <path key={d} d={d} opacity={level !== null && level >= index + 2 ? 1 : .18}/>)}
-            {level === null ? <text x="12" y="22" textAnchor="middle" stroke="none" fill="currentColor" fontSize="9" fontWeight="600">?</text> : <circle cx="12" cy="20.5" r="1.3" stroke="none" fill="currentColor"/>}
+            {level === null ? <text x="12" y="22" textAnchor="middle" stroke="none" fill="currentColor" fontSize="12" fontWeight="500">?</text> : <circle cx="12" cy="20.5" r="1.3" stroke="none" fill="currentColor"/>}
         </svg>}
-        {showValue && <span className="cui-wifi-signal-value">{value}</span>}
+        {showValue && <span className="cui-wifi-signal-value">{disconnected ? "未连接" : value.replace("-", "−")}</span>}
     </span>;
 }
 
 /** 产品首页共用的设置入口，统一触控尺寸及辅助名称，允许产品设计提供对应图标。 */
-export function DeviceSettingsButton({ onClick, icon }: { onClick: () => void; icon?: ReactNode }) {
+export function DeviceSettingsButton({ onClick, icon, disabled }: { onClick: () => void; icon?: ReactNode; disabled?: boolean }) {
   return (
-    <button type="button" className="cui-device-settings-button" aria-label="打开设备设置" onClick={onClick}>
+    <button type="button" className="cui-device-settings-button" aria-label="打开设备设置" disabled={disabled} onClick={onClick}>
       {icon ?? <MoreVertical size={24} aria-hidden="true" />}
     </button>
   );
@@ -75,10 +75,10 @@ export function NumberWheel({ label, values, value, onChange, format, disabled =
 
   const choose = (index: number) => {
     const element = wheel.current;
-    if (disabled || !element) return;
+    if (disabled || !element || !values.length) return;
     const target = Math.max(0, Math.min(index, values.length - 1));
     element.scrollTop = target * element.children[0].getBoundingClientRect().height;
-    onChange(values[target]);
+    if (target !== selected) onChange(values[target]);
   };
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
@@ -92,11 +92,12 @@ export function NumberWheel({ label, values, value, onChange, format, disabled =
     const indices: Record<string, number> = { Home: 0, End: values.length - 1, ArrowDown: selected + 1, ArrowRight: selected + 1, ArrowUp: selected - 1, ArrowLeft: selected - 1 };
     if (event.key in indices) { typed.current.digit = ""; event.preventDefault(); choose(indices[event.key]); }
   };
-  return <div className="cui-number-wheel-frame"><div ref={wheel} className="cui-number-wheel" role="listbox" tabIndex={0}
+  return <div className="cui-number-wheel-frame"><div ref={wheel} className="cui-number-wheel" role="listbox" tabIndex={disabled ? -1 : 0}
     aria-label={label} aria-disabled={disabled} aria-activedescendant={selected >= 0 ? id + "-" + selected : undefined}
     onKeyDown={keyDown} onScroll={event => {
-      if (disabled) return;
+      if (disabled || !values.length) return;
       const element = event.currentTarget, height = element.children[0].getBoundingClientRect().height;
+      if (!height) return;
       const index = Math.max(0, Math.min(values.length - 1, Math.round(element.scrollTop / height)));
       if (index !== selected) onChange(values[index]);
     }}>

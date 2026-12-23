@@ -1,8 +1,19 @@
 # @cubee-slide/cubee-ui
 
-为 Cubee 设备编写设置页。产品开发者只需声明“屏幕亮度绑定哪个属性、有哪些可选值”，支持此扩展的 Cubee 宿主负责页面布局、权限、设备状态和指令确认。也可以在自己的 React 项目里使用相同的组件。
+雾青设计系统提供设备控制、表单、日期、共享、升级及设置模板。可从 npm 安装，或在源码仓库运行组件图册。
 
-[选择入口](#选择入口) · [为产品添加设置](#为产品添加设置) · [设置声明参考](#设置声明参考) · [React 快速开始](#react-快速开始) · [组件索引](#组件索引) · [调试和兼容](#调试和兼容)
+[组件开发与选型](GUIDE.md) · 图册节点与进度见源码仓库的 [PROGRESS.md](https://github.com/cubeeAi/cubee-ui/blob/main/PROGRESS.md)
+
+```sh
+npm ci
+npm run dev
+```
+
+在图册中搜索组件，选择变体，切换主题和画布。独立预览可用于触摸与浮层验收。查看全部组件用 `/?gallery=1`，展开所有变体用 `/?gallery=1&variants=all`。
+
+为 Cubee 设备编写设置页时，产品开发者只需声明“屏幕亮度绑定哪个属性、有哪些可选值”，支持此扩展的 Cubee 宿主负责页面布局、权限、设备状态和指令确认。也可以在自己的 React 项目里使用相同的组件。
+
+[选择入口](#选择入口) · [为产品添加设置](#为产品添加设置) · [设置声明参考](#设置声明参考) · [React 快速开始](#react-快速开始) · [组件索引](#组件索引) · [调试和接入](#调试和接入)
 
 ## 选择入口
 
@@ -17,11 +28,11 @@
 下面的示例用 [Cubee UI](https://www.npmjs.com/package/@cubee-slide/cubee-ui) 声明设置项，用 [控制台 SDK](https://www.npmjs.com/package/@cubee-slide/cubee-console-sdk) 提供 `Mount` 类型。
 
 ```sh
-npm install @cubee-slide/cubee-ui@1.2.0
+npm install @cubee-slide/cubee-ui@2.0.0
 npm install -D @cubee-slide/cubee-console-sdk@2.1.0
 ```
 
-如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-slide-cubee-ui-1.2.0.tgz` 和 `./cubee-slide-cubee-console-sdk-2.1.0.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
+如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-slide-cubee-ui-2.0.0.tgz` 和 `./cubee-slide-cubee-console-sdk-2.1.0.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
 
 假设你的台灯物模型里有一个数值属性 `brightness`，范围 0 到 100。将下面的代码保存为 `detail.ts`。已有控制台只需增加 `settings` 导出，保留自己的 `mount`。
 
@@ -100,7 +111,7 @@ const nightGroup = {
 
 ## React 快速开始
 
-在已有 React 18.3 或 19 工程中使用 `npm install @cubee-slide/cubee-ui`。将下面的代码保存为 `App.tsx`，即可在本机预览开关、摘要和分组分隔线。示例更新的是 React 状态，不连接设备。
+在已有 React 18.3 或 19 工程中用 `npm install @cubee-slide/cubee-ui@2.0.0` 安装组件库。将下面的代码保存为 `App.tsx`，即可在本机预览开关、摘要和分组分隔线。示例更新的是 React 状态，不连接设备。
 
 ```tsx
 import { useState } from "react";
@@ -114,7 +125,7 @@ export default function App() {
   return (
     <SettingsPage title="设置">
       <SettingsGroup title="灯光">
-        <SwitchRow label="自动调光" checked={enabled} onChange={setEnabled} />
+        <SwitchRow label="自动调光" value={enabled} onChange={setEnabled} />
         <InformationRow label="亮度来源" value={enabled ? "环境光" : "手动"} />
       </SettingsGroup>
     </SettingsPage>
@@ -131,25 +142,25 @@ export default function App() {
 | `SettingsPage` | `title`、`children`、`onBack`、`headerActions`、`onRefresh`。提供刷新回调后支持顶部下拉 |
 | `DeviceIdentityCard` | `name`、`product`、`image`、`online`。由调用方传图片节点，支持复用缓存 |
 | `SettingsGroup` | `title` 和相邻的行组件。自动隐藏最后一行的分隔线 |
-| `SettingRow` | `label`、`icon` 或 `iconElement`、`summary`、`trailing`、`danger`、`onClick`。支持 ref 和原生 button 属性 |
+| `SettingRow` | `label`、`icon`、`description`、`trailing`、`danger`、`onClick`。支持 ref 和原生 button 属性 |
 | `InformationRow` | `label`、`value`、`action`。复制等动作放在独立的操作区域 |
-| `SwitchRow` | 受控 `checked` 和 `onChange(boolean)`。传入 `undefined` 表示未知 |
+| `SwitchRow` | 受控 `value` 和 `onChange(boolean)`。传入 `undefined` 表示未知 |
 | `SelectRow` | 受控 `value`、`options` 和 `onChange(value)`，在弹层中选择 |
-| `SliderRow` | `value`、`min`、`max`、`step`、`unit`、`commit`、`onApply(number)`、`sessionKey`、`readOnly`。两种模式都只提交变更值 |
+| `SliderRow` | `value`、`min`、`max`、`step`、`unit`、`commit`、`onConfirm(number)`、`sessionKey`、`readOnly`。两种模式都只提交变更值 |
 | `NumberField`、`TimeField` | 受控原生数值和本地时间输入。接收 `label`、`error` 及输入框属性 |
 | `TimeRangeField` | `label`、`value={[start, end]}` 和 `onChange`。跨日规则由产品判断 |
 | `BottomActions` | 将按钮传给 `SettingsPage.bottomActions` 即可在滚动区外放置操作区 |
 | `DeviceSettingsPage`、`NavigationRow` | 公共设置页、带箭头的导航入口。普通 `SettingRow` 用 `trailing={null}` 可留空 |
 | `TextField` | `label`、`error` 和原生 input 属性。标签及错误信息自动关联 |
-| `ActionButton` | `variant` 可取 `primary`、`secondary` 或 `danger`。`busy` 期间禁用重复点击 |
-| `ConfirmDialog` | `open`、`onOpenChange`、`title`、`description`、`confirmLabel`、`onConfirm`，可选 `trigger`、`danger`、`busy`、`error`。操作成功后由调用方关闭 |
+| `Button` | `variant` 可取 `primary`、`secondary` 或 `danger`。`loading` 期间禁用重复点击 |
+| `ConfirmDialog` | `open`、`onOpenChange`、`title`、`description`、`confirmLabel`、`onConfirm`，可选 `trigger`、`danger`、`loading`、`error`。操作成功后由调用方关闭 |
 | `BottomSheet` | `open`、`onOpenChange`、`title`、`children`，手机底部展示，宽屏居中 |
-| `StatusView` | `children`、`error` 和 `onRetry`，展示页面或局部状态 |
+| `StatusView` | `children`、`status` 和 `onRetry`，展示页面或局部状态 |
 | `SettingsFields` | 传入过滤后的 `groups`、`telemetry`、可写属性 `write`、`disabled`、`onPage(page)` 和 `onWrite(property, value)`。宿主管理导航与真实提交 |
 
-React 组件的图标属性 `icon` 接收 Lucide 组件，声明里的 `icon` 使用上表的字符串名称。弹层控制使用 `open` 和 `onOpenChange`，异步写入期间传入 `busy` 防止重复提交。设备控制应以真实上报值为准，失败后保留可重试状态。
+React 组件的图标属性 `icon` 接收 React 节点，例如 `<Sun/>`，声明里的 `icon` 使用上表的字符串名称。弹层控制使用 `open` 和 `onOpenChange`，异步写入期间传入 `loading` 防止重复提交。设备控制应以真实上报值为准，失败后保留可重试状态。
 
-## 调试和兼容
+## 调试和接入
 
 | 问题 | 处理方式 |
 | --- | --- |
@@ -159,18 +170,18 @@ React 组件的图标属性 `icon` 接收 Lucide 组件，声明里的 `icon` �
 | React 页面缺少样式 | 检查是否导入 `@cubee-slide/cubee-ui/styles.css`，以及构建工具是否保留 CSS |
 | 升级后旧包行为 | 未声明 `settings` 的旧包沿用宿主默认设置。只认识 `mount` 的旧宿主忽略新增导出 |
 
-组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@1.2.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://github.com/cubeeAi/cubee-console-sdk#readme)。
+组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@2.0.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://github.com/cubeeAi/cubee-console-sdk#readme)。
 
 ### 编辑状态与主题
 
 - `commit="release"` 在松手或轨道点击后提交一次。连续键盘操作在最后一次松键 250 ms 后提交。拖回原值、取消、失焦、禁用和卸载均取消未完成的手势。
 - `commit="apply"` 显示固定的“应用”和“恢复原值”。临时 `disabled` 保留已编辑的手动草稿。设备上报值、范围或步长变化后重新读取实际值。用 `readOnly` 或移除 `write` 属性表示撤权，切换设备、账号或授权会话时更换 `sessionKey` 或 React key。
-- `onApply` 和 `onWrite` 可以返回 SDK 写入的 Promise。等待时锁定该项，显示当前值和目标值。只有外部传入的真实上报能更新当前值。拒绝时恢复上报值并显示原因，结果未知时提示核对状态，不自动重试。同步回调由调用方管理等待和错误状态。
+- `onConfirm` 和 `onWrite` 可以返回 SDK 写入的 Promise。等待时锁定该项，显示当前值和目标值。只有外部传入的真实上报能更新当前值。松手提交失败时恢复上报值，手动模式保留目标草稿并显示原因，结果未知时提示核对状态，不自动重试。同步回调由调用方管理等待和错误状态。
 - 在实例根节点设置 `data-cui-theme="dark"` 启用深色。选单、抽屉和确认框默认跟随实例，必要时将 `container` 传给 `BottomSheet` 或 `ConfirmDialog`。产品滚轮、信号和设置按钮的内置类名统一加上 `cui-` 前缀。
 
 ### 三种可运行的接入方式
 
-从已安装的 `node_modules/@cubee-slide/cubee-ui/examples/` 或源码仓库的 `examples/` 复制任意一个示例目录到空目录，进入该目录后运行 `npm install` 和 `npm run dev`。示例只使用本地数据。
+从已安装的 `node_modules/@cubee-slide/cubee-ui/examples/` 或源码仓库的 `examples/` 复制任意一个示例目录到空目录，进入该目录。依次运行 `npm install` 和 `npm run dev`。示例只使用本地数据。
 
 | 示例 | 如何接入 |
 | --- | --- |
@@ -196,7 +207,7 @@ export const mount = mountProduct(({device}) => <h2>{device.name}</h2>);
 
 在 `mountProduct` 中，`ConsoleSettingsPage` 使用 `device`、`settings`、`pages`、`renderField` 和可选的 `children`。页面注册还可在 `required` 指定必需的 SDK 能力。机主分享和删除确认交给 `system.navigate`。只有宿主明确提供未绑定、来源含 `DIRECT` 且不含 `HOME` 的接收者身份和 `system.openSettings` 能力时才展示“移除设备”，由用户进入宿主设置完成确认。缺少来源信息时隐藏此入口。接收者不会请求机主删除确认。
 
-本地运行 `npm run dev`，在右上角“预览选项”切换主题、提交方式和设备状态，查看写入次数。`npm test`、`npm run preview:build` 和 `node test/consume.mjs` 分别验证组件、预览和打包后的接入示例。用 ego-browser 打开默认预览，在同一轮设置视口后，调用 `test/browser.mjs` 导出的 `checkBrightness(page)` 可检查两种提交模式的行高、焦点和调用次数。
+本地运行 `npm run dev`，在设备设置预览右上角“预览选项”切换主题、提交方式和设备状态，查看写入次数。`npm test`、`npm run preview:build` 和 `node test/consume.mjs` 分别验证组件、预览和打包后的接入示例。用 ego-browser 打开 `/?sample=DeviceSettingsPage`，在同一轮设置视口后，调用 `test/browser.mjs` 导出的 `checkBrightness(page)` 可检查两种提交模式的行高、焦点和调用次数。
 
 ## 设备信息与独立页面
 

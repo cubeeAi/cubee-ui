@@ -84,12 +84,12 @@ function SettingsSession({title = "设置", identity, fields, pages = [], childr
     <div className="cui-settings-home" hidden={!!item}>
       <SettingsPage title={title} {...layout}>
         {identity}
-        {error ? <StatusView error>{error}</StatusView> : fields && <SettingsFields {...fields} groups={groups}
+        {error ? <StatusView status="error">{error}</StatusView> : fields && <SettingsFields {...fields} groups={groups}
           disabled={fields.disabled || !!item} onPage={page => open(page.id)}
           onProductPage={page => { if (available.find(p => p.id === page.pageId)?.canOpen()) open(page.pageId); }}/>}
         {children}
-        {onInfo && <SettingsGroup title="设备"><NavigationRow label="设备信息" icon={Info}
-          summary={infoSummary} onClick={onInfo}/></SettingsGroup>}
+        {onInfo && <SettingsGroup title="设备"><NavigationRow label="设备信息" icon={<Info/>}
+          description={infoSummary} onClick={onInfo}/></SettingsGroup>}
         {management}
       </SettingsPage>
     </div>

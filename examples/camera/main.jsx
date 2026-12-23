@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createConsoleHost } from "@cubee-slide/cubee-console-sdk";
 import { defineSettings } from "@cubee-slide/cubee-ui";
-import { ActionButton, InformationRow, SettingsPage } from "@cubee-slide/cubee-ui/react";
+import { Button, InformationRow, SettingsPage } from "@cubee-slide/cubee-ui/react";
 import { ConsoleSettingsPage, mountProduct } from "@cubee-slide/cubee-ui/console";
 import "@cubee-slide/cubee-ui/styles.css";
 
@@ -16,7 +16,7 @@ function Zones({onBack,setDirty}) {
   const [saved, save] = React.useContext(Region);
   const [cells, change] = useState(saved);
   return <SettingsPage title="检测区域" onBack={onBack}
-    bottomActions={<ActionButton onClick={() => {save(cells);setDirty(false);}}>保存区域</ActionButton>}>
+    bottomActions={<Button onClick={() => {save(cells);setDirty(false);}}>保存区域</Button>}>
     <div className="zones">{Array.from({length:12},(_,i) =>
       <button key={i} aria-label={"区域 " + (i+1)} aria-pressed={cells.includes(i)}
         onClick={() => {

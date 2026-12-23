@@ -1,0 +1,184 @@
+/* Figma 2:3。色板和间距基础值只定义一次，组件通过主题语义名读取。 */
+:root, :host {
+  --cui-color-f2f5f9: #f2f5f9;
+  --cui-color-000000: #000000;
+  --cui-color-ffffff: #ffffff;
+  --cui-color-1c1c1e: #1c1c1e;
+  --cui-color-222b3a: #222b3a;
+  --cui-color-f5f5f7: #f5f5f7;
+  --cui-color-62666d: #62666d;
+  --cui-color-b5b7be: #b5b7be;
+  --cui-color-006b71: #006b71;
+  --cui-color-91d2da: #91d2da;
+  --cui-color-e3e7ec: #e3e7ec;
+  --cui-color-38383a: #38383a;
+  --cui-color-e3f5f6: #e3f5f6;
+  --cui-color-17363c: #17363c;
+  --cui-color-b42332: #b42332;
+  --cui-color-ff9ba6: #ff9ba6;
+  --cui-color-6ec3ce: #6ec3ce;
+  --cui-color-102e35: #102e35;
+  --cui-color-b8c4ce: #b8c4ce;
+  --cui-color-60656c: #60656c;
+  --cui-color-2c2c2e: #2c2c2e;
+  --cui-color-e8ebef: #e8ebef;
+  --cui-color-303236: #303236;
+  --cui-color-00585e: #00585e;
+  --cui-color-51b5c0: #51b5c0;
+  --cui-color-8a8a8e: #8a8a8e;
+  --cui-color-18794e: #18794e;
+  --cui-color-7edba5: #7edba5;
+  --cui-color-eaf8ef: #eaf8ef;
+  --cui-color-132b1d: #132b1d;
+  --cui-color-875500: #875500;
+  --cui-color-f2c96d: #f2c96d;
+  --cui-color-fff4d6: #fff4d6;
+  --cui-color-302714: #302714;
+  --cui-color-fff0f2: #fff0f2;
+  --cui-color-351b22: #351b22;
+  --cui-color-737981: #737981;
+  --cui-color-008b92: #008b92;
+  --cui-color-0f172a: #0f172a;
+  --cui-color-163d41: #163d41;
+  --cui-color-bdebee: #bdebee;
+  --cui-gap-2: 2px;
+  --cui-gap-3: 3px;
+  --cui-gap-4: 4px;
+  --cui-gap-6: 6px;
+  --cui-gap-8: 8px;
+  --cui-gap-10: 10px;
+  --cui-gap-12: 12px;
+  --cui-gap-14: 14px;
+  --cui-gap-16: 16px;
+  --cui-gap-18: 18px;
+  --cui-gap-20: 20px;
+  --cui-gap-24: 24px;
+  --cui-gap-28: 28px;
+  --cui-gap-32: 32px;
+  --cui-gap-36: 36px;
+  --cui-gap-40: 40px;
+  --cui-gap-44: 44px;
+  --cui-gap-48: 48px;
+  --cui-gap-52: 52px;
+  --cui-gap-56: 56px;
+  --cui-gap-64: 64px;
+  --cui-radius-4: 4px;
+  --cui-radius-8: 8px;
+  --cui-radius-12: 12px;
+  --cui-radius-16: 16px;
+  --cui-radius-20: 20px;
+  --cui-radius-24: 24px;
+  --cui-radius-32: 32px;
+  --cui-radius-100: 999px;
+  --cui-font: "Noto Sans SC", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --cui-digits: Inter, var(--cui-font);
+  --cui-page-title: 700 1.75rem/2.125rem var(--cui-font);
+  --cui-title: 700 1.25rem/1.625rem var(--cui-font);
+  --cui-device-name: 700 1.125rem/1.625rem var(--cui-font);
+  --cui-nav: 700 1.0625rem/1.5rem var(--cui-font);
+  --cui-body: 400 1.0625rem/1.625rem var(--cui-font);
+  --cui-action-font: 700 1.0625rem/1.5rem var(--cui-font);
+  --cui-value: 500 1rem/1.375rem var(--cui-font);
+  --cui-number: 600 1rem/1.375rem var(--cui-digits);
+  --cui-detail: 400 0.9375rem/1.375rem var(--cui-font);
+  --cui-small: 400 0.8125rem/1.125rem var(--cui-font);
+  --cui-group-title: 500 0.8125rem/1.125rem var(--cui-font);
+  --cui-wheel: 600 1.5rem/2rem var(--cui-digits);
+  --cui-touch: var(--cui-gap-48);
+  --cui-control: var(--cui-gap-52);
+  --cui-icon: var(--cui-gap-24);
+  --cui-inset: var(--cui-gap-16);
+  --cui-gap: var(--cui-gap-12);
+  --cui-radius: var(--cui-radius-24);
+  --cui-row-height: var(--cui-gap-56);
+  --cui-summary-height: 72px;
+  --cui-max-page: 640px;
+  --cui-safe-top: env(safe-area-inset-top, 0px);
+  --cui-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --cui-safe-left: env(safe-area-inset-left, 0px);
+  --cui-safe-right: env(safe-area-inset-right, 0px);
+  --cui-layer-overlay: 1000;
+  --cui-layer-panel: 1001;
+  --cui-layer-toast: 1100;
+  --cui-fast: 140ms;
+  --cui-motion: 250ms;
+  --cui-ease: cubic-bezier(.2, 0, 0, 1);
+}
+:root, :host, [data-cui-theme="light"] {
+  --cui-bg: var(--cui-color-f2f5f9);
+  --cui-surface: var(--cui-color-ffffff);
+  --cui-text: var(--cui-color-222b3a);
+  --cui-sub: var(--cui-color-62666d);
+  --cui-accent: var(--cui-color-006b71);
+  --cui-rule: var(--cui-color-e3e7ec);
+  --cui-soft: var(--cui-color-e3f5f6);
+  --cui-error: var(--cui-color-b42332);
+  --cui-primary: var(--cui-color-006b71);
+  --cui-on-primary: var(--cui-color-ffffff);
+  --cui-track: var(--cui-color-b8c4ce);
+  --cui-overlay-surface: var(--cui-color-ffffff);
+  --cui-disabled: var(--cui-color-e8ebef);
+  --cui-pressed: var(--cui-color-00585e);
+  --cui-border: var(--cui-color-8a8a8e);
+  --cui-success: var(--cui-color-18794e);
+  --cui-success-soft: var(--cui-color-eaf8ef);
+  --cui-warning: var(--cui-color-875500);
+  --cui-warning-soft: var(--cui-color-fff4d6);
+  --cui-error-soft: var(--cui-color-fff0f2);
+  --cui-off: var(--cui-color-737981);
+  --cui-white: var(--cui-color-ffffff);
+  --cui-brand: var(--cui-color-008b92);
+  --cui-scrim: var(--cui-color-0f172a);
+  --cui-ink: var(--cui-color-163d41);
+  --cui-mint: var(--cui-color-bdebee);
+  --cui-shadow: 0 8px 32px rgb(0 0 0 / 12%);
+}
+[data-cui-theme="light"] { color-scheme: light; }
+[data-cui-theme="dark"] {
+  color-scheme: dark;
+  --cui-bg: var(--cui-color-000000);
+  --cui-surface: var(--cui-color-1c1c1e);
+  --cui-text: var(--cui-color-f5f5f7);
+  --cui-sub: var(--cui-color-b5b7be);
+  --cui-accent: var(--cui-color-91d2da);
+  --cui-rule: var(--cui-color-38383a);
+  --cui-soft: var(--cui-color-17363c);
+  --cui-error: var(--cui-color-ff9ba6);
+  --cui-primary: var(--cui-color-6ec3ce);
+  --cui-on-primary: var(--cui-color-102e35);
+  --cui-track: var(--cui-color-60656c);
+  --cui-overlay-surface: var(--cui-color-2c2c2e);
+  --cui-disabled: var(--cui-color-303236);
+  --cui-pressed: var(--cui-color-51b5c0);
+  --cui-border: var(--cui-color-8a8a8e);
+  --cui-success: var(--cui-color-7edba5);
+  --cui-success-soft: var(--cui-color-132b1d);
+  --cui-warning: var(--cui-color-f2c96d);
+  --cui-warning-soft: var(--cui-color-302714);
+  --cui-error-soft: var(--cui-color-351b22);
+  --cui-off: var(--cui-color-60656c);
+  --cui-white: var(--cui-color-ffffff);
+  --cui-brand: var(--cui-color-008b92);
+  --cui-scrim: var(--cui-color-000000);
+  --cui-ink: var(--cui-color-163d41);
+  --cui-mint: var(--cui-color-bdebee);
+  --cui-shadow: 0 0 0 1px var(--cui-rule);
+}
+:root, :host, [data-cui-theme] {
+  --cui-info: var(--cui-accent);
+  --cui-info-soft: var(--cui-soft);
+  --cui-icon-color: var(--cui-accent);
+  --cui-readonly: var(--cui-sub);
+  --cui-disabled-text: var(--cui-sub);
+}
+@media (prefers-reduced-motion:reduce) {
+  :root, :host { --cui-fast: 0ms; --cui-motion: 0ms; }
+}
+:where([class^="cui-"], [class*=" cui-"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:where([class^="cui-"], [class*=" cui-"]) :where(*, *::before, *::after) { box-sizing:border-box; min-width:0; }
+:where([class^="cui-"], [class*=" cui-"]):focus-visible,
+:where([class^="cui-"], [class*=" cui-"]) :focus-visible { outline:2px solid var(--cui-accent); outline-offset:-2px; }

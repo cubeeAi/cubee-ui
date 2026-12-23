@@ -24,8 +24,8 @@ test("电源成功或失败均保留亮度草稿，值或身份改变才清除",
   const root = createRoot(query("main"));
   const sent = [];
   const render = (disabled=false, power=false, value=30, device="device-1") => act(() => root.render(h("div",{key:device},
-    h(SliderRow,{label:"亮度",value,min:0,max:100,disabled,onApply:v=>sent.push(v)}),
-    h(SwitchRow,{label:"电源",checked:power,disabled,onChange:v=>sent.push(v)}))));
+    h(SliderRow,{label:"亮度",value,min:0,max:100,disabled,onConfirm:v=>sent.push(v)}),
+    h(SwitchRow,{label:"电源",value:power,disabled,onChange:v=>sent.push(v)}))));
   await render();
   await drag(31);
   for (const power of [false,true]) {
@@ -143,14 +143,15 @@ test("松手只提交最终小数一次，等待锁定，拒绝和超时恢复�
   const calls=[];
   let finish;
   const render=(extra={})=>act(()=>root.render(h(SliderRow,{min:0,max:1,step:0.1,value:0,commit:"release",
-    label:"范围",onApply:value=>{calls.push(value);return new Promise(resolve=>{finish=resolve;});},...extra})));
+    label:"范围",onConfirm:value=>{calls.push(value);return new Promise(resolve=>{finish=resolve;});},...extra})));
   await render();
   await pointer("pointerdown");
   for (const n of [0.1,0.2,0.7]) await drag(n);
   assert.deepEqual(calls,[]);
   await pointer("pointerup");
   assert.equal(query(".cui-slider").ariaBusy,"true");
-  assert.match(query('[role="status"]').textContent,/当前 0.*→0.7/);
+  assert.match(query('[role="status"]').textContent,/^等待确认 · 0 →0\.7$/);
+  assert.equal(query("input").getAttribute("aria-valuetext"), "当前 0，目标 0.7");
   await pointer("pointerdown");await drag(1);await pointer("pointerup");
   assert.deepEqual(calls,[0.7]);
   await act(async()=>finish({status:"failed",message:"设备忙，请稍后再试"}));
@@ -172,7 +173,7 @@ test("拖回原点、手势取消、禁用、换会话和卸载均不补发，�
   const root=createRoot(query("main"));
   const sent=[];
   const render=(extra={})=>act(()=>root.render(h(SliderRow,{label:"音量",min:0,max:100,value:65,commit:"release",
-    onApply:v=>sent.push(v),...extra})));
+    onConfirm:v=>sent.push(v),...extra})));
   await render();
   for(const action of ["reset","pointercancel","lostpointercapture","disabled","session"]) {
     await pointer("pointerdown");await drag(100);
@@ -198,7 +199,7 @@ test("应用与恢复位置固定，遥测确认后保留焦点，其他字段�
   const root=createRoot(query("main"));
   const sent=[];
   const render=(value=65)=>act(()=>root.render(h(SliderRow,{label:"亮度",value,min:0,max:100,commit:"apply",
-    onApply:n=>sent.push(n)})));
+    onConfirm:n=>sent.push(n)})));
   await render();
   const input=query("input"),apply=query(".cui-apply button"),reset=query('[data-variant="secondary"]');
   assert.ok(apply.disabled && reset.disabled);
@@ -328,14 +329,37 @@ test("属性进度绑定本次请求，外部回执与迟到事件不更新当�
   let stop,task;
   await act(()=>{stop=mount(query("main"),sdk);});
   await act(()=>{task=dispatch(2);});
-  const progress=reqId=>act(()=>{for(const send of listeners)send({reqId,status:"accepted"});});
+  const progress=(reqId,status="accepted")=>act(()=>{for(const send of listeners)send({reqId,status});});
   await progress("other");
   assert.equal(query("main").textContent,"发送");
   await progress("mine");
   assert.equal(query("main").textContent,"等待");
+  await progress("mine","syncing");
+  assert.equal(query("main").textContent,"正在同步最新状态…");
   await act(async()=>{finish({reqId:"mine",status:"unknown",message:"请核对设备状态"});await task;});
   await progress("mine");
   assert.equal(query("main").textContent,"请核对设备状态");
   await act(()=>{stop();host.dispose();});
   assert.equal(listeners.size,0);
+});
+
+test("错误提示优先，关闭后保留最后一条低优先级消息", async () => {
+  const {ToastProvider, useToast} = await import("@cubee-slide/cubee-ui/react");
+  const root = createRoot(query("main"));
+  function Sample() {
+    const {pushToast} = useToast();
+    return h("button", {onClick() {
+      pushToast("同步失败", "error");
+      pushToast("第一次刷新", "info");
+      pushToast("刷新完成", "success");
+    }}, "刷新");
+  }
+  await act(()=>root.render(h(ToastProvider,null,h(Sample))));
+  await act(()=>query("main button").click());
+  assert.equal(query(".cui-toast [role=alert]").textContent,"同步失败");
+  await act(()=>query(".cui-toast button").click());
+  assert.equal(query(".cui-toast [role=status]").textContent,"刷新完成");
+  await act(()=>query(".cui-toast button").click());
+  assert.equal(query(".cui-toast"),null);
+  await act(()=>root.unmount());
 });
