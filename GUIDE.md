@@ -115,5 +115,5 @@ OTA 的检查、提交、设备接收、下载、校验、安装、重启和版�
 3. 同步 `playground/figma.json`、对应类别的 Demo、`PROGRESS.md` 和使用说明。预览直接导入正式组件。变更公开类型后重新运行 `npm run typecheck` 生成参数表。
 4. 运行 `npm test`、`npm run preview:build`。入口、依赖和文档示例变动后运行 `node test/consume.mjs`，验证仓库外的 tgz 安装与三个示例。
 5. 使用 ego(lite) 和 ego-browser 在浅深主题逐类对照图册，至少检查 320、360、375、390、430 px、平板与桌面。用长文案、双倍字号、空值和异常值复查。键盘检查 Tab、Escape、焦点恢复和等待锁，测试触摸取消、滚动穿透、底栏、键盘遮挡与安全区。实际设备、WebView 和读屏器的结论须单独记录。
-6. 工作区更新 vendor 归档时，在 `cubee-ui` 和 `cubee-product-tools` 分别使用 `npm pack --pack-destination ../AiBot/cubeeFront/cubee/vendor`。在 C 端以 `./vendor/`、每个官方产品以 `../../cubee/vendor/` 为前缀，对 UI 归档运行 `npm install --save-exact <路径>`，工具归档加 `--save-dev`。核对六份锁文件中的路径、版本、SHA-512 与实际归档。构建工具只接受指定 UI 归档作为本地运行时依赖。更新文件名时同步构建器与官方产品校验，其他依赖保持原有来源约束。
+6. 发布前用 `npm pack` 产物做本地测试。正式版发布后，工作区消费端和五个官方产品按精确版本从 npm 公共仓库安装，例如 `npm install --save-exact @cubee-slide/cubee-ui@2.0.0`。检查锁文件中的版本、公共仓库地址及 SHA-512，保持产品构建工具的依赖来源校验。
 7. 分别执行产品类型检查与测试。C 端执行应用类型检查、`npm run build`、`npm run test:official` 和受影响的业务测试。确认制品的清单、授权、卡片与导出。打包、验证与正式发布分开执行。
