@@ -2,6 +2,13 @@
 
 用 `npm ci` 安装，在仓库运行 `npm run dev`。按中文名、组件名或类别搜索。在例子中切换变体、主题、画布宽度和参数，查看相同入口提取的 Props 类型。通过独立预览测试键盘、触摸与浮层。根目录 [README](README.md) 提供安装与可编译的设置示例，源码仓库的 `PROGRESS.md` 逐一列出 88 组主组件、节点、工程文件与验收范围。
 
+## 文档站维护
+
+- 运行 `npm run dev` 后，首页和 `#lamp` 共用台灯模拟器。切换回执结果后再写入可验证失败和重试。快速开始从 `examples/lamp` 和 `playground/rows.jsx` 读取源码，分别演示声明与手动组合。修改示例后在空目录复核两个入口。
+- `npm run docs:build` 复用图册构建与类型检查，以 `/cubee-ui/` 为资源前缀，检查公开文件类型、资源引用、源码映射和内部链接。用 `npm run docs:preview` 按终端地址访问该子路径，检查 `#SliderRow`、`?sample=SliderRow` 和 `?gallery=1&variants=all`，刷新后应仍可打开。设计文件直达链接仅在开发模式显示。
+- 用 ego-browser 的专用预览页分别调用 [checkDocs(page, origin)](test/docs.mjs) 和 [checkGallery(page, origin)](test/gallery.mjs)。`origin` 传包含末尾斜线的站点根地址。前者检查台灯状态、失败重试和断线回执，后者核对变体和主题。
+- 仓库 Settings → Pages 的 Source 选 GitHub Actions。推送 main 或手动运行 main 的验证工作流时，测试、构建、独立安装验证全部通过后，仅将 `playground/dist` 部署到 [GitHub Pages](https://cubeeai.github.io/cubee-ui/)。PR 仅运行验证。发布文档站不发布 npm 包。
+
 ## 从需求选入口
 
 | 需要的能力 | 文件和入口 | 职责 |

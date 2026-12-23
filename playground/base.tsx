@@ -6,12 +6,12 @@ import {ConsoleSettingsPage, DeviceDeleteRow, DeviceSharingSettingsGroup, type D
 import {Button, DeviceSettingsButton, DeviceIdentityCard, ProductImage, WifiSignal, SettingRow, NavigationRow,
   InformationRow, WifiInformationRow, SwitchRow, SelectRow, OptionRow, SliderRow, NumberWheel, TextField,
   NumberField, PasswordField, TimeField, TimeRangeField, BottomActions, StatusView, useToast, Dialog, BottomSheet,
-  ConfirmDialog, SettingsGroup, SettingsFields, DeviceInfoGroups, Header, SettingsPage, type ControlStatus} from "../src/react";
+  ConfirmDialog, SettingsGroup, SettingsFields, DeviceInfoGroups, Header, SettingsPage} from "../src/react";
 import {defineSettings, defineDeviceInfo} from "../src/index";
 import type {Demo, DemoProps} from "./catalog";
 import {DeviceExample} from "./device";
 
-const modes = [{label:"阅读",value:"read"},{label:"夜间",value:"night"}];
+import {modes, initialLevel, intentState} from "./snippets";
 const deviceInfo = defineDeviceInfo({groups:[{title:"基础信息",items:[
   {type:"info",label:"设备型号",property:"model"}, {type:"info",label:"序列号",property:"sn"}, {type:"wifi"}
 ]}]});
@@ -70,7 +70,7 @@ function Sample({name, ...props}: DemoProps & {name:string}) {
   const {pushToast} = useToast();
   const [open, setOpen] = useState(false);
   const [settled,settle] = useState(false);
-  const [level, change] = useState(name==="NumberWheel"?(v==="当前值"?46:50):v==="已确认"&&!customized?66:v==="下限"?0:v==="上限"?100:v==="小数"?42.5:value);
+  const [level, change] = useState(initialLevel(name,props));
   const [power,toggle] = useState(v!=="关");
   const [mode,select] = useState(v.endsWith("夜间")?"night":"read");
   const [range,setRange] = useState<[string,string]>([v==="跨日"?"22:30":"18:30",v==="跨日"?"06:30":v==="校验失败"?"18:30":"22:30"]);
@@ -80,11 +80,7 @@ function Sample({name, ...props}: DemoProps & {name:string}) {
   const blocked = disabled || v.includes("禁用");
   const loading = v.includes("等待") || v==="保存中" || v==="处理中";
   const manual = v.startsWith("手动");
-  const status: ControlStatus = settled?"idle":["预览","手动草稿","手动失败"].includes(v)?"editing":v==="离线"?"offline":v==="同步中"?"syncing":v==="发送中"?"submitting":
-    loading?"pending":v==="已确认"?"confirmed":v==="结果未知"?"timeout":"idle";
-  const error = settled?undefined:v==="拒绝"?"设备拒绝了调整":v==="失败"?"模式未切换，请重试":
-    v==="手动失败"?"应用失败，已保留目标值。":v==="结果未知"?"暂未确认结果，请先同步设备状态。":
-    /设备拒绝|提交失败/.test(v)?"设备拒绝了调整，请检查后重试。":undefined;
+  const {status,error}=intentState(v,settled,loading);
   const click = () => pushToast("已触发本地操作。","info");
   useEffect(() => {
     if (name !== "ConfirmDialog" || !loading || !open) return;

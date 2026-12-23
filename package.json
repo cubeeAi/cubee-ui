@@ -19,7 +19,8 @@
     "examples/*/package.json",
     "examples/*/main.js",
     "examples/*/main.jsx",
-    "examples/lamp/settings.js"
+    "examples/lamp/settings.js",
+    "examples/lamp/device.jsx"
   ],
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
@@ -47,6 +48,8 @@
     "test": "npm run build && node --test test/*.test.mjs",
     "dev": "vite playground --host 127.0.0.1",
     "preview:build": "npm run build && npm run typecheck && vite build playground",
+    "docs:build": "npm run preview:build -- --base=/cubee-ui/ && node scripts/check-docs.mjs",
+    "docs:preview": "vite preview playground --base=/cubee-ui/ --host 127.0.0.1",
     "typecheck": "tsc --noEmit && node scripts/props.mjs && tsc -p playground/tsconfig.json",
     "predev": "npm run build && node scripts/props.mjs"
   },

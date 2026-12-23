@@ -7,7 +7,7 @@ export async function checkGallery(page, origin) {
   const ids = catalog.flatMap(row => row.variantIds).sort();
   try {
     for (const theme of ["light", "dark"]) {
-      await page.goto(new URL("/?gallery=1&variants=all&theme=" + theme, origin).href);
+      await page.goto(new URL("?gallery=1&variants=all&theme=" + theme, origin).href);
       await page.waitForSelector(".sample[data-node-id]");
       for (const width of [320, 360, 375, 390, 430]) {
         await page.cdp("Emulation.setDeviceMetricsOverride", {width, height:844, deviceScaleFactor:1, mobile:true});
@@ -27,7 +27,7 @@ export async function checkGallery(page, origin) {
         assert.deepEqual(result.issues, [], theme + " " + width);
       }
       // 键盘 Tab 能触发 :focus-visible，单用鼠标截图可能漏掉内层直角描边。
-      await page.goto(new URL("/?sample=TextField&theme=" + theme, origin).href);
+      await page.goto(new URL("?sample=TextField&theme=" + theme, origin).href);
       await page.waitForSelector(".cui-input input");
       await page.keyboard.press("Tab");
       const focus = await page.evaluate(() => {

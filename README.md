@@ -1,6 +1,6 @@
 # @cubee-slide/cubee-ui
 
-雾青设计系统提供设备控制、表单、日期、共享、升级及设置模板。可从 npm 安装，或在源码仓库运行组件图册。
+雾青设计系统提供设备控制、表单、日期、共享、升级及设置模板。访问 [中文文档站](https://cubeeai.github.io/cubee-ui/)，从[快速开始](https://cubeeai.github.io/cubee-ui/#guide)运行台灯示例，或打开[组件文档](https://cubeeai.github.io/cubee-ui/#SliderRow)查看可交互预览和 API。
 
 [组件开发与选型](GUIDE.md) · 图册节点与进度见源码仓库的 [PROGRESS.md](https://github.com/cubeeAi/cubee-ui/blob/main/PROGRESS.md)
 
@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-在图册中搜索组件，选择变体，切换主题和画布。独立预览可用于触摸与浮层验收。查看全部组件用 `/?gallery=1`，展开所有变体用 `/?gallery=1&variants=all`。
+在组件文档中搜索组件，选择变体，切换主题和画布。独立预览可用于触摸与浮层验收。查看全部组件用 `?gallery=1`，展开所有变体用 `?gallery=1&variants=all`。本地构建和发布见[文档站维护](GUIDE.md#文档站维护)。
 
 为 Cubee 设备编写设置页时，产品开发者只需声明“屏幕亮度绑定哪个属性、有哪些可选值”，支持此扩展的 Cubee 宿主负责页面布局、权限、设备状态和指令确认。也可以在自己的 React 项目里使用相同的组件。
 

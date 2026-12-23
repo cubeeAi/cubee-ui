@@ -1,6 +1,6 @@
 import {createRoot} from "react-dom/client";
 import {useEffect,useRef,useState} from "react";
-import {Box, ChevronDown, ExternalLink, Moon, Search, Sun, RotateCcw} from "lucide-react";
+import {ChevronDown, ExternalLink, Github, Menu, Moon, Search, Sun, RotateCcw, X, Smartphone, SlidersHorizontal} from "lucide-react";
 import {Icon, icons, ToastProvider, type IconName} from "../src/react";
 import "../src/tokens.css";
 import "../src/styles.css";
@@ -8,6 +8,10 @@ import "../src/datetime.css";
 import "../src/controls.css";
 import "../src/feedback.css";
 import "./site.css";
+import {Code, Syntax} from "./code";
+import {Home, Tutorial, Simulator, version} from "./lamp";
+import {fieldCode, reactSnippet} from "./snippets";
+import cube from "./cube.svg";
 import type {Demo, DemoProps} from "./catalog";
 import base from "./base";
 import dates from "./datetime";
@@ -31,7 +35,7 @@ const catalog = [...foundations,...components].map(c=>{
 });
 const groups = [...new Set(catalog.map(c=>c.category))];
 const params = new URLSearchParams(location.search);
-const defaultName = "DeviceSettingsPage";
+const defaultName = "SliderRow";
 const widths=[320,360,375,390,430,768,1024];
 const isPage = (name:string) => name.endsWith("Page");
 const propsDescriptions:Record<string,string>={
@@ -95,45 +99,88 @@ function Sample({name,params}: {name:string;params:URLSearchParams}) {
   </div>;
 }
 
-function Guide(){
-  const [search,filter]=useState("");
-  const [selected,select]=useState(location.hash.slice(1)||defaultName);
+type Item = typeof catalog[number];
+const links = [
+  ["", "首页"], ["guide","指南"], [defaultName,"组件"], ["lamp","设备示例"]
+];
+
+/** 通过哈希切换文档，独立示例和图册继续在站点当前路径解析。 */
+function Site(){
+  const [selected,select]=useState(location.hash.slice(1));
   const [dark,toggle]=useState(params.get("theme")==="dark");
-  const [width,resize]=useState(()=>matchMedia("(max-width: 520px)").matches?0:390);
-  const [variant,choose]=useState("");
-  const [value,change]=useState<number>();
-  const [label,rename]=useState("");
-  const [disabled,lock]=useState(false);
-  const [version,reset]=useState(0);
   const [menu,expand]=useState(false);
-  const item=catalog.find(c=>c.name===selected)??catalog.find(c=>c.name===defaultName)!;
-  const active=variant||item.variants[0];
-  const nodeId=item.variantIds?.[item.variants.indexOf(active)]??item.id;
   const theme=dark?"dark":"light";
-  const codeName=item.name==="ActionButton"?"Button":item.name;
-  const endpoint=["DeviceDeleteRow","DeviceSharingSettingsGroup","ConsoleSettingsPage"].includes(codeName)?"console":"react";
-  const list=api[codeName as keyof typeof api]??[];
-  const query=new URLSearchParams({sample:item.name,theme,variant:active,label});
-  if(value!==undefined)query.set("value",String(value));
-  if(disabled)query.set("disabled","1");
-  const url="?"+query.toString();
-  const matches=catalog.filter(c=>(c.name+c.title+c.category).toLowerCase().includes(search.trim().toLowerCase()));
-  function restore(){choose("");change(undefined);rename("");lock(false);reset(i=>i+1);}
+  const item=catalog.find(c=>c.name===selected);
+  const tutorial=selected==="guide" || selected==="lamp";
+  const active=item?defaultName:tutorial?selected:"";
   useEffect(()=>{
-    function navigate(){select(location.hash.slice(1)||defaultName);restore();expand(false);window.scrollTo(0,0);}
+    function navigate(){select(location.hash.slice(1));expand(false);window.scrollTo(0,0);}
+    function escape(event:KeyboardEvent){if(event.key==="Escape") expand(false);}
     window.addEventListener("hashchange",navigate);
-    return ()=>window.removeEventListener("hashchange",navigate);
+    window.addEventListener("keydown",escape);
+    return ()=>{
+      window.removeEventListener("hashchange",navigate);
+      window.removeEventListener("keydown",escape);
+    };
   },[]);
-  useEffect(()=>{document.documentElement.dataset.cuiTheme=theme;},[theme]);
-  return <div className="guide" data-cui-theme={theme}>
+  useEffect(()=>{
+    document.documentElement.dataset.cuiTheme=theme;
+    const url=new URL(location.href);
+    if(dark) url.searchParams.set("theme","dark");
+    else url.searchParams.delete("theme");
+    history.replaceState(null,"",url);
+  },[theme]);
+  useEffect(()=>{
+    document.title=(item?item.title+" "+item.name:selected==="guide"?"快速开始":selected==="lamp"?"智能台灯":"智能设备组件库")+" · Cubee UI";
+  },[selected]);
+  return <>
     <header className="mast">
-      <a href="#DeviceSettingsPage"><Box size={28}/>Cubee UI</a>
-      <button className="menu-toggle" onClick={()=>expand(!menu)} aria-expanded={menu}>目录<ChevronDown size={16}/></button>
-      <span>雾青组件图册</span>
-      <button onClick={()=>toggle(!dark)}>{dark?<Sun/>:<Moon/>}{dark?"浅色":"深色"}</button>
+      <div>
+        <a className="brand" href="#" onClick={()=>expand(false)}><img src={cube} alt=""/>Cubee UI</a>
+        <nav aria-label="站点导航" className={menu?"expanded":""}>
+          {links.map(([name,label])=><a href={"#"+name} key={name} aria-current={name===active?"page":undefined}
+            onClick={()=>expand(false)}>{label}</a>)}
+        </nav>
+        <div className="utilities">
+          <span>v{version}</span>
+          <button aria-label={dark?"切换浅色":"切换深色"} onClick={()=>toggle(!dark)}>{dark?<Sun/>:<Moon/>}</button>
+          <a href="https://github.com/cubeeAi/cubee-ui" target="_blank" rel="noreferrer" aria-label="GitHub 仓库"><Github/></a>
+          <button className="menu-toggle" aria-label="站点导航" aria-expanded={menu} onClick={()=>expand(!menu)}>{menu?<X/>:<Menu/>}</button>
+        </div>
+      </div>
     </header>
-    <nav className={menu?"expanded":""} aria-label="组件目录">
-      <label className="search"><Search size={18}/><input placeholder="搜索组件" aria-label="搜索组件" type="search" value={search} onChange={e=>filter(e.target.value)}/></label>
+    {item?<Reference item={item} theme={theme}/>:tutorial?<Tutorial key={selected} guide={selected==="guide"} theme={theme}/>:<Home/>}
+  </>;
+}
+
+/** 目录搜索同时匹配中文、导出名和分类。窄屏在选中或按 Escape 后收起目录。 */
+function Reference({item,theme}:{item:Item; theme:string}){
+  const [search,filter]=useState("");
+  const [menu,expand]=useState(false);
+  const [preview,show]=useState(false);
+  const opener=useRef<HTMLButtonElement>(null);
+  const nav=useRef<HTMLElement>(null);
+  const matches=catalog.filter(c=>(c.name+c.title+c.category).toLowerCase().includes(search.trim().toLowerCase()));
+  useEffect(()=>{
+    show(false);
+    expand(false);
+    nav.current?.querySelector('[aria-current]')?.scrollIntoView({block:"nearest"});
+  },[item]);
+  useEffect(()=>{
+    if(menu) nav.current?.querySelector("input")?.focus();
+  },[menu]);
+  return <main className={"reference split"+(preview?" previewing":"")} onKeyDown={event=>{
+    if(menu && event.key==="Escape"){expand(false);opener.current?.focus();}
+  }}>
+    <div className="mobile-bar">
+      <button ref={opener} aria-expanded={menu} onClick={()=>expand(!menu)}><Menu size={17}/>组件目录</button>
+      <div className="switcher"><button aria-pressed={!preview} onClick={()=>show(false)}>文档</button>
+        <button aria-pressed={preview} onClick={()=>show(true)}>预览</button></div>
+    </div>
+    <nav ref={nav} className={"directory"+(menu?" expanded":"")} aria-label="组件目录">
+      <div className="find"><label className="search"><Search size={18}/><input placeholder="搜索组件" aria-label="搜索组件" type="search" value={search} onChange={e=>filter(e.target.value)}/></label>
+      <div className="nav-links"><a href={"?gallery=1&theme="+theme}>组件总览</a>
+        <a href={"?gallery=1&variants=all&theme="+theme}>全部变体</a></div></div>
       {!matches.length && <p>没有匹配的组件</p>}
       {groups.map(group=>{
         const items=matches.filter(c=>c.category===group);
@@ -141,37 +188,65 @@ function Guide(){
           <a key={c.name} aria-current={c===item?"page":undefined} href={"#"+c.name} onClick={()=>expand(false)}>{c.title}<small>{c.name}</small></a>)}</section>;
       })}
     </nav>
-    <main>
-      <div className="heading"><div><small>{item.category}</small><h1>{item.title} <code>{item.name}</code></h1></div>
-        {nodeId && <a href={"https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id="+nodeId.replace(":","-")} target="_blank" rel="noreferrer">Figma <ExternalLink size={16}/></a>}</div>
+    <Details key={item.name} item={item} theme={theme}/>
+  </main>;
+}
+
+/** 示例参数和独立预览使用同一份查询，切换组件后重置草稿。 */
+function Details({item,theme}:{item:Item;theme:string}){
+  const [width,resize]=useState(0);
+  const [active,choose]=useState(item.variants[0]);
+  const [value,change]=useState<number>();
+  const [label,rename]=useState("");
+  const [disabled,lock]=useState(false);
+  const [version,reset]=useState(0);
+  const [react,syntax]=useState(true);
+  const codeName=item.name==="ActionButton"?"Button":item.name;
+  const list=api[codeName as keyof typeof api]??[];
+  const query=new URLSearchParams({sample:item.name,theme,variant:active,label});
+  if(value!==undefined)query.set("value",String(value));
+  if(disabled)query.set("disabled","1");
+  const url="?"+query.toString();
+  const example=fieldCode(item.name,{variant:active,label,disabled,customized:value!==undefined,value:value??65});
+  function restore(){choose(item.variants[0]);change(undefined);rename("");lock(false);reset(i=>i+1);}
+  const variants=<label className="variant">状态与变体<select value={active} onChange={e=>choose(e.target.value)}>{item.variants.map(v=><option key={v}>{v}</option>)}</select></label>;
+  return <>
+    <article className="document">
+      <small className="eyebrow">组件 / {item.category}</small>
+      <h1>{item.title} <code>{item.name}</code></h1>
       <p>{item.description}</p>
-      <div className="workbench">
-        <div className="canvas">
-          <div className="tools"><label>画布 <select value={width} onChange={e=>resize(Number(e.target.value))}><option value={0}>自适应</option>{widths.map(w=><option key={w} value={w}>{w} px</option>)}</select></label>
-            <a href={"?gallery=1&theme="+theme}>组件总览</a>
-            <a href={"?gallery=1&variants=all&theme="+theme}>全部变体</a>
-            <a href={url} target="_blank" rel="noreferrer">独立预览 <ExternalLink size={16}/></a></div>
-          <div className="stage"><iframe key={version} width={width || "100%"} height={isPage(item.name)?844:600} title={item.title+"预览"} src={url}/></div>
-        </div>
-        <aside className="params">
-          <div className="tools"><h2>示例参数</h2><button onClick={restore}><RotateCcw size={16}/>重置</button></div>
-          <label>状态与变体<select value={active} onChange={e=>choose(e.target.value)}>{item.variants.map(v=><option key={v}>{v}</option>)}</select></label>
-          {item.category!=="基础样式" && <>
-            <label>自定义文案<input value={label} placeholder="使用示例文案" onChange={e=>rename(e.target.value)}/></label>
-            <label>示例数值 · {value ?? "图册默认"}<input type="range" min="0" max="100" value={value ?? 65} onChange={e=>change(Number(e.target.value))}/></label>
-            <label className="lock"><input type="checkbox" checked={disabled} onChange={e=>lock(e.target.checked)}/>禁用操作</label>
-            <small>参数只作用于支持该属性的示例。悬停、按下和焦点请在画布内操作。</small>
-          </>}
-          <h2>TypeScript</h2>
-          <pre>{item.name==="Tokens"?item.example:'import { '+(codeName==="Toast"?"ToastProvider, useToast":codeName)+' } from "@cubee-slide/cubee-ui/'+endpoint+'";\n\n'+item.example}</pre>
-        </aside>
-      </div>
+      {import.meta.env.DEV && item.id && <a href={"https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id="+(item.variantIds?.[item.variants.indexOf(active)]??item.id).replace(":","-")} target="_blank" rel="noreferrer">Figma <ExternalLink size={16}/></a>}
+      <h2>使用示例</h2>
+      {variants}
+      {example && <Syntax react={react} change={syntax}/>}
+      <Code title={item.name==="Tokens"?"CSS":example && !react?"settings.js":"React · JSX"}
+        source={example?(react?example.react:example.declaration):reactSnippet(item,codeName)}/>
+      {example?<p>{react?"示例使用本地状态。接入设备后，收到确认再更新 value。":"声明描述属性和控件，权限、快照与回执状态由宿主提供。"} <a href="#lamp">查看台灯示例</a></p>:
+        item.name!=="Tokens" && <p>以上为用法片段，数据和事件由调用方提供。<a href="#guide">安装和样式引入</a></p>}
       {list.length>0 && <section className="properties"><h2>Props 与事件</h2>
         <p>星号表示必填。原生透传属性仅列常用项，联合类型按当前模式使用。</p>
+        <div><b>参数</b><b>类型</b><b>说明</b></div>
         {list.map(row=><div key={row.key}><strong>{row.key}{row.required?" *":""}</strong><code>{row.type}</code><span>{row.doc || propsDescriptions[row.key] || row.key}</span></div>)}
       </section>}
-    </main>
-  </div>;
+    </article>
+    <aside className="preview">
+      <div className="line"><strong><Smartphone size={17}/>实时预览</strong>
+        <a href={url} target="_blank" rel="noreferrer">独立预览 <ExternalLink size={15}/></a></div>
+      <div className="mobile-variant">{variants}</div>
+      <div className="tools">
+        <label>画布 <select value={width} onChange={e=>resize(Number(e.target.value))}><option value={0}>自适应</option>{widths.map(w=><option key={w} value={w}>{w} px</option>)}</select></label>
+        <button onClick={restore}><RotateCcw size={15}/>重置</button>
+      </div>
+      {item.category!=="基础样式" && <details className="params">
+        <summary><SlidersHorizontal size={16}/>示例参数<ChevronDown size={16}/></summary>
+        <label>自定义文案<input value={label} placeholder="使用示例文案" onChange={e=>rename(e.target.value)}/></label>
+        <label>示例数值 · {value ?? "图册默认"}<input type="range" min="0" max="100" value={value ?? 65} onChange={e=>change(Number(e.target.value))}/></label>
+        <label className="lock"><input type="checkbox" checked={disabled} onChange={e=>lock(e.target.checked)}/>禁用操作</label>
+        <small>仅作用于支持该属性的示例。</small>
+      </details>}
+      <div className="stage"><iframe key={version} width={width || "100%"} title={item.title+"预览"} src={url}/></div>
+    </aside>
+  </>;
 }
 /** 按类别并列查看全部控件。整页组件使用自己的滚动容器。 */
 function Gallery(){
@@ -188,4 +263,4 @@ function Gallery(){
 }
 const sampleName=params.get("sample");
 document.documentElement.dataset.cuiTheme=params.get("theme")??"light";
-createRoot(document.getElementById("root")!).render(params.has("gallery")?<Gallery/>:sampleName?<Sample params={params} name={sampleName}/>:<Guide/>);
+createRoot(document.getElementById("root")!).render(params.has("gallery")?<Gallery/>:sampleName==="Lamp"?<div className="standalone"><Simulator react={params.has("react")}/></div>:sampleName?<Sample params={params} name={sampleName}/>:<Site/>);
