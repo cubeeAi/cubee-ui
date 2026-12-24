@@ -2,7 +2,7 @@ import {useEffect, useState, cloneElement, isValidElement} from "react";
 import {Bell, Clock3, Copy, Cpu, Info, Lamp, Palette, Power, RefreshCw, Share2, SlidersHorizontal, Sun, SunMedium, Trash2, Volume2} from "lucide-react";
 import {createConsoleHost} from "@cubee-slide/cubee-console-sdk";
 import {CubeeProvider} from "@cubee-slide/cubee-console-sdk/react";
-import {ConsoleSettingsPage, DeviceDeleteRow, DeviceSharingSettingsGroup, type DeviceResponse} from "../src/console";
+import {DeviceIdentityCard as ConsoleDeviceIdentityCard, ConsoleSettingsPage, DeviceDeleteRow, DeviceSharingSettingsGroup, type DeviceResponse} from "../src/console";
 import {Button, DeviceSettingsButton, DeviceIdentityCard, ProductImage, WifiSignal, SettingRow, NavigationRow,
   InformationRow, WifiInformationRow, SwitchRow, SelectRow, OptionRow, SliderRow, NumberWheel, TextField,
   NumberField, PasswordField, TimeField, TimeRangeField, BottomActions, StatusView, useToast, Dialog, BottomSheet,
@@ -11,7 +11,8 @@ import {defineSettings, defineDeviceInfo} from "../src/index";
 import type {Demo, DemoProps} from "./catalog";
 import {DeviceExample} from "./device";
 
-import {modes, initialLevel, intentState} from "./snippets";
+import {modes, initialLevel, intentState, codeVariant} from "./snippets";
+import * as consoleExamples from "./examples/console";
 const deviceInfo = defineDeviceInfo({groups:[{title:"基础信息",items:[
   {type:"info",label:"设备型号",property:"model"}, {type:"info",label:"序列号",property:"sn"}, {type:"wifi"}
 ]}]});
@@ -51,8 +52,12 @@ function Management({name, variant, disabled}: DemoProps & {name:string}) {
   const device:DeviceResponse = {name:"书桌阅读灯",deviceId:"preview",online:true,model:"阅读台灯",productIcon:lampImage(),
     access:{owner,bound:owner,sources:owner?[]:["DIRECT"],scopes:[]},telemetry:{auto:true,mode:"read",level:65},
     canWrite:()=>false,canInvoke:()=>false};
+  const Example = consoleExamples[(name+"Example") as keyof typeof consoleExamples];
   return <CubeeProvider sdk={host.sdk}>
-    {name === "ConsoleSettingsPage" ? <ConsoleSettingsPage device={device} settings={consoleSettings} infoSummary={info.model}
+    {variant === codeVariant && Example ?
+      <Example device={device} ProductImage={ProductImage} onRefresh={async()=>device}/> :
+      name === "ConsoleDeviceIdentityCard" ? <ConsoleDeviceIdentityCard device={device}/> :
+      name === "ConsoleSettingsPage" ? <ConsoleSettingsPage device={device} settings={consoleSettings} infoSummary={info.model}
       onBack={()=>setAction("返回")} headerActions={<DeviceSettingsButton icon={<SlidersHorizontal/>} onClick={()=>setAction("设置")}/>}
       pages={[{id:"effects",canOpen:()=>true,component:({onBack})=><SettingsPage title="光效编辑" onBack={onBack}><StatusView>暂无可用光效</StatusView></SettingsPage>}]}
       renderField={(field,control)=>field.type==="select"?<SelectRow icon={<Palette/>} label={field.label} options={modes} value={mode} onChange={value=>selectMode(String(value))} disabled={disabled}/>:control}/> :
@@ -139,6 +144,7 @@ function Sample({name, ...props}: DemoProps & {name:string}) {
     case "StatusView":return <StatusView status={v==="加载"?"loading":v==="读取失败"?"error":v==="离线"?"offline":v==="无权访问"?"denied":v==="同步中"?"syncing":"empty"}
       onRetry={v==="读取失败"?click:undefined} action={v==="无权访问" && <Button variant="secondary" onClick={click}>返回设备列表</Button>}>
       {label || (v==="加载"?"正在读取设备信息…":v==="读取失败"?"暂时无法读取设备信息":v==="无权访问"?"当前账号无权访问此设备":v==="空内容"?"暂无可用设置":v==="同步中"?"正在同步最新状态…":"设备离线，显示最近同步的状态")}</StatusView>;
+    case "ToastProvider":
     case "Toast":return <Button disabled={blocked} onClick={()=>pushToast(label || (v==="成功"?"序列号已复制。":v==="说明"?"设备已重新连接。":v==="警告"?"操作过于频繁，请稍后重试。":v==="多行错误"?"网络连接异常，暂时无法保存设置。请检查网络后重试。" :v==="错误"?"设备拒绝了本次操作。":"暂未确认操作结果，请先同步设备状态。"),v==="成功"?"success":v==="说明"?"info":v==="警告"?"warning":"error")}>显示{v}提示</Button>;
     case "BottomSheet":return <BottomSheet {...sheet}><div className="cui-card">{modes.map(m=><OptionRow key={m.value} selected={m.value===mode} label={m.label} onClick={()=>{select(m.value);setOpen(false);}}/>)}</div></BottomSheet>;
     case "Dialog":return <Dialog {...sheet} title={label || "应用灯光设置？"} description="亮度将从 65% 调整到 66%。">
@@ -184,44 +190,46 @@ function Sample({name, ...props}: DemoProps & {name:string}) {
 }
 
 const entries = [
-  ["ActionButton","主要操作","Button","variant 选择操作层级，loading 锁定按钮并保留文案。",'<Button loading={saving} onClick={save}>保存修改</Button>'],
-  ["Button","文字与图标按钮","Button","仅图标操作应提供 aria-label。",'<Button variant="text" icon={<Power/>} aria-label="电源" onClick={toggle}/>'],
-  ["DeviceSettingsButton","设备设置入口","","只负责通知调用方进入设置页。",'<DeviceSettingsButton onClick={openSettings}/>'],
-  ["ProductImage","产品图片","","加载失败时展示调用方提供的回退内容。",'<ProductImage src={url} alt={name} fallback={<Cpu/>}/>'],
-  ["DeviceIdentityCard","设备摘要","","以宿主提供的图片、名称及在线事实为准。",'<DeviceIdentityCard name={name} product={model} image={<Lamp/>} online={online}/>'],
-  ["WifiSignal","信号强度","","五级强度，未上报和明确断连分开。",'<WifiSignal rssi={rssi} showValue/>'],
-  ["SettingRow","设置行","","主文案、说明和自定义尾部。",'<SettingRow label="通知提醒" description={summary} onClick={open}/>'],
-  ["NavigationRow","子页入口","","保留进入箭头，交给业务路由。",'<NavigationRow label="设备信息" onClick={open}/>'],
-  ["InformationRow","只读信息","","复制等操作使用独立按钮。",'<InformationRow label="设备型号" value={model}/>'],
-  ["WifiInformationRow","网络信息","","结合读取范围和连接类型判断是否显示。",'<WifiInformationRow read={read} telemetry={data} online={online}/>'],
-  ["SwitchRow","设备开关","","值由上报确认，缺测时不可切换。",'<SwitchRow label="电源" value={power} onChange={requestPower}/>'],
-  ["SelectRow","设备单选","","打开选择面板，回传目标值。",'<SelectRow label="模式" options={modes} value={mode} onChange={send}/>'],
-  ["OptionRow","选项","","用于可操作的单选列表。",'<OptionRow label="阅读" selected={active} onClick={select}/>'],
-  ["DeviceDeleteRow","删除入口","","只在允许机主删除时请求宿主确认。",'<DeviceDeleteRow device={device}/>'],
-  ["SliderRow","设备滑杆","","release 松手提交，apply 保留草稿直至手动应用。",'<SliderRow label="亮度" min={0} max={100} value={actual} onConfirm={send}/>'],
-  ["NumberWheel","数值滚轮","","保留当前精确值，滚动和键盘只修改草稿。",'<NumberWheel label="音量" values={levels} value={volume} onChange={change} format={String}/>'],
-  ["TextField","文本输入","","支持原生表单约束与自动填充。",'<TextField label="名称" defaultValue={name}/>'],
-  ["NumberField","数字输入","","保留空草稿，提交时核实范围与步长。",'<NumberField label="亮度" unit="%" min={0} max={100}/>'],
-  ["TimeField","本地时刻","","输入按当地时刻解释。",'<TimeField label="关灯时间" defaultValue="22:30"/>'],
-  ["TimeRangeField","时刻区间","","跨日规则由设备能力决定。",'<TimeRangeField label="定时" value={range} onChange={setRange}/>'],
-  ["BottomActions","底部操作","","放在正文滚动区域之后。",'<BottomActions><Button onClick={save}>保存</Button></BottomActions>'],
-  ["StatusView","页面状态","","失败时按需传入重试操作。",'<StatusView status="error" onRetry={reload}>读取失败</StatusView>'],
-  ["Toast","轻提示","","应用内使用 ToastProvider 和 useToast。错误优先，焦点和悬停时暂停。",'const {pushToast} = useToast();\npushToast("已复制。", "success");'],
-  ["BottomSheet","底部面板","","通过 open 控制显隐。",'<BottomSheet title="模式" open={open} onOpenChange={setOpen}>{items}</BottomSheet>'],
-  ["ConfirmDialog","操作确认","","确认不会自动关闭，等待时锁定关闭入口。",'<ConfirmDialog title="删除设备？" description="将解除绑定" open={open} onOpenChange={setOpen} confirmLabel="删除" danger onConfirm={remove}/>'],
-  ["SettingsGroup","设置分组","","同组内容共用表面。",'<SettingsGroup title="设备">{rows}</SettingsGroup>'],
-  ["SettingsFields","声明式控件","","传入已授权的分组和设备快照。",'<SettingsFields groups={groups} write={write} telemetry={data} onWrite={send} onPage={navigate}/>'],
-  ["DeviceInfoGroups","设备信息分组","","只展示授权字段，空组自动隐藏。",'<DeviceInfoGroups spec={infoSpec} read={read} telemetry={data} online={online}/>'],
-  ["DeviceSharingSettingsGroup","设备管理","","根据当前 SDK 会话呈现机主或接收者操作。",'<DeviceSharingSettingsGroup device={device}><DeviceDeleteRow/></DeviceSharingSettingsGroup>'],
-  ["Header","导航栏","","返回操作和右侧工具使用对称槽位。",'<Header title="设置" onBack={goBack}/>'],
-  ["SettingsPage","设置页面","","内容独立滚动，保留底部动作与返回。",'<SettingsPage title="设置" onBack={goBack}>{groups}</SettingsPage>'],
-  ["DeviceSettingsPage","设备设置示例","","点击右上角调节图标，切换离线、延迟确认、拒绝或超时。",'<DeviceSettingsPage sessionKey={deviceId} identity={identity} fields={fields}/>'],
-  ["ConsoleSettingsPage","产品控制台","","通过 SDK 本地宿主展示授权范围、设置声明及管理入口。",'<ConsoleSettingsPage device={device} settings={settings}/>'],
-  ["Dialog","自定义对话框","","自定义正文与操作，保留模态焦点。",'<Dialog title="应用设置" open={open} onOpenChange={setOpen}>{body}</Dialog>'],
-  ["PasswordField","密码输入","","保留密码管理器能力，提供显隐切换。",'<PasswordField label="登录密码" autoComplete="current-password"/>']
+  ["ActionButton","主要操作","Button","variant 选择操作层级，loading 锁定按钮并保留文案。"],
+  ["Button","文字与图标按钮","Button","仅图标操作应提供 aria-label。"],
+  ["DeviceSettingsButton","设备设置入口","","只负责通知调用方进入设置页。"],
+  ["ProductImage","产品图片","","加载失败时展示调用方提供的回退内容。"],
+  ["DeviceIdentityCard","设备摘要","","以宿主提供的图片、名称及在线事实为准。"],
+  ["WifiSignal","信号强度","","五级强度，未上报和明确断连分开。"],
+  ["SettingRow","设置行","","主文案、说明和自定义尾部。"],
+  ["NavigationRow","子页入口","","保留进入箭头，交给业务路由。"],
+  ["InformationRow","只读信息","","复制等操作使用独立按钮。"],
+  ["WifiInformationRow","网络信息","","结合读取范围和连接类型判断是否显示。"],
+  ["SwitchRow","设备开关","","值由上报确认，缺测时不可切换。"],
+  ["SelectRow","设备单选","","打开选择面板，回传目标值。"],
+  ["OptionRow","选项","","用于可操作的单选列表。"],
+  ["DeviceDeleteRow","删除入口","","只在允许机主删除时请求宿主确认。"],
+  ["SliderRow","设备滑杆","","release 松手提交，apply 保留草稿直至手动应用。"],
+  ["NumberWheel","数值滚轮","","保留当前精确值，滚动和键盘只修改草稿。"],
+  ["TextField","文本输入","","支持原生表单约束与自动填充。"],
+  ["NumberField","数字输入","","保留空草稿，提交时核实范围与步长。"],
+  ["TimeField","本地时刻","","输入按当地时刻解释。"],
+  ["TimeRangeField","时刻区间","","跨日规则由设备能力决定。"],
+  ["BottomActions","底部操作","","放在正文滚动区域之后。"],
+  ["StatusView","页面状态","","失败时按需传入重试操作。"],
+  ["Toast","轻提示","","应用内使用 ToastProvider 和 useToast。错误优先，焦点和悬停时暂停。"],
+  ["BottomSheet","底部面板","","通过 open 控制显隐。"],
+  ["ConfirmDialog","操作确认","","确认不会自动关闭，等待时锁定关闭入口。"],
+  ["SettingsGroup","设置分组","","同组内容共用表面。"],
+  ["SettingsFields","声明式控件","","传入已授权的分组和设备快照。"],
+  ["DeviceInfoGroups","设备信息分组","","只展示授权字段，空组自动隐藏。"],
+  ["DeviceSharingSettingsGroup","设备管理","","根据当前 SDK 会话呈现机主或接收者操作。"],
+  ["Header","导航栏","","返回操作和右侧工具使用对称槽位。"],
+  ["SettingsPage","设置页面","","内容独立滚动，保留底部动作与返回。"],
+  ["DeviceSettingsPage","设备设置示例","","点击右上角调节图标，切换离线、延迟确认、拒绝或超时。"],
+  ["ConsoleSettingsPage","产品控制台","","通过 SDK 本地宿主展示授权范围、设置声明及管理入口。"],
+  ["Dialog","自定义对话框","","自定义正文与操作，保留模态焦点。"],
+  ["PasswordField","密码输入","","保留密码管理器能力，提供显隐切换。"],
+  ["ToastProvider","提示队列","","在子组件中使用 useToast 发出提示，提供器管理优先级和关闭时机。"],
+  ["ConsoleDeviceIdentityCard","控制台设备摘要","","从控制台的设备快照获取名称、型号、产品图和在线状态。"]
 ];
-export default entries.map(([name,title,,description,example],i):Demo=>({
-  name,title,description,example, category:i<2 || i>=16&&i<=20 || i===34?"操作与表单":i<14?"设置与设备":i<16?"数值调节":i<25||i===33?"状态与浮层":"组合示例",
-  variants:i===34?["默认","校验失败","只读","禁用"]:undefined,
+export default entries.map(([name,title,,description],i):Demo=>({
+  name,title,description, category:name==="ToastProvider"?"状态与浮层":i<2 || i>=16&&i<=20 || i===34?"操作与表单":i<14?"设置与设备":i<16?"数值调节":i<25||i===33?"状态与浮层":"组合示例",
+  variants:name==="ToastProvider"?["成功","错误","警告"]:i===34?["默认","校验失败","只读","禁用"]:undefined,
   render: props=><Sample {...props} name={name}/>
 }));

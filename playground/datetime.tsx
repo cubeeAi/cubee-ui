@@ -111,50 +111,37 @@ const dateCategory = "日期与时刻";
 const scheduleCategory = "周期与定时";
 const demos: Demo[] = [
   {name:"CalendarDay", category:dateCategory, title:"日期单元", description:"value 使用 ISO 自然日。今天、记录标记、区间和禁用相互独立。",
-    example:'<CalendarDay value="2026-12-18" hasRecord onClick={() => selectDay("2026-12-18")} />',
     render: p => <DayExample key={p.variant} {...p}/>},
   {name:"Calendar", category:dateCategory, title:"月历", description:"传入设备时区的 today 和 max。月历支持方向键、Home / End 和 PageUp / PageDown。范围模式第一击选起点。",
-    example:'<Calendar mode="range" defaultValue={["2026-12-10", "2026-12-16"]} onChange={setDraft} />',
     render: ({variant, disabled, label}) => variant === "范围"
       ? <Calendar today={today} max={today} mode="range" defaultValue={["2026-12-10","2026-12-16"]} disabled={disabled}/>
       : <Calendar {...history} defaultValue={selected} loading={variant === "同步中"} loadingLabel="正在读取录像日期…" disabled={disabled} recordLabel={label || "有录像或事件"}/>},
   {name:"DateField", category:dateCategory, title:"日期字段", description:"null 表示空白。允许全部日期时传 allowAll，值为 all。只读和禁用时不打开月历。",
-    example:'<DateField label="录像日期" value={day} onChange={setDay} allowAll />',
     render: ({variant, disabled, label}) => <Focus variant={variant}><DateField {...history} key={variant} label={label || "录像日期"}
       disabled={disabled} defaultValue={variant === "空白" ? null : variant === "错误" ? "2026-12-25" : variant === "全部日期" ? "all" : selected}
       allowAll={variant === "全部日期"} readOnly={variant === "只读"}/></Focus>},
   {name:"DateRangeField", category:dateCategory, title:"起止日期", description:"起点和终点分别编辑，保留不完整草稿并提示逆序。",
-    example:'<DateRangeField value={range} onChange={setRange} />',
     render: ({variant, disabled, label}) => <DateRangeField {...history} key={variant} startLabel={label || "开始日期"} disabled={disabled}
       defaultValue={["2026-12-10",variant === "待选结束日" ? "" : variant === "顺序错误" ? "2026-12-09" : "2026-12-16"]}/>},
   {name:"DateNavigator", category:dateCategory, title:"逐日导航", description:"点击中间日期进入月历，max 默认取 today，加载时禁止重复操作。",
-    example:'<DateNavigator today={deviceToday} value={day} onChange={setDay} />',
     render: ({variant, disabled}) => <DateNavigator {...history} key={variant} defaultValue={variant === "今天" ? today : selected}
       disabled={disabled} loading={variant === "读取中"}/>},
   {name:"DatePicker", category:dateCategory, title:"日期选择器", description:"单日直接应用，区间确认后才回调。传入 open 和 onOpenChange 使用底部弹层，省略则嵌入表单。",
-    example:'<DatePicker mode="range" value={range} onConfirm={setRange} open={open} onOpenChange={setOpen} />',
     render: p => <PickerExample name="DatePicker" key={p.variant} {...p}/>},
   {name:"WheelColumn", category:dateCategory, title:"数字列", description:"列复用 NumberWheel 的滚动、点击和键盘交互，format 默认补两位数字。",
-    example:'<WheelColumn label="时" values={hours} value={hour} onChange={setHour} />',
     render: ({variant, disabled, label}) => <Focus variant={variant}><WheelColumn label={label || "时"} hideLabel style={{width:"min(100%, 98px)"}}
       values={Array.from({length:24}, (_, i) => i)} defaultValue={14} disabled={disabled || variant === "禁用"}/></Focus>},
   {name:"TimePicker", category:dateCategory, title:"时刻选择器", description:"值使用 HH:mm 或 HH:mm:ss。日期和时区由业务提供，validate 用于检查设备当地不可用时刻。",
-    example:'<TimePicker value="14:36:08" timeZoneLabel="北京时间" validate={validateTime} onConfirm={seek} />',
     render: p => <PickerExample name="TimePicker" key={p.variant} {...p}/>},
   {name:"DateWheelPicker", category:dateCategory, title:"日期滚轮", description:"年月日联动，按闰年和 min、max 裁剪可选日。确认前保留草稿。",
-    example:'<DateWheelPicker min="2020-01-01" max="2030-12-31" value={day} onConfirm={setDay} />',
     render: p => <PickerExample name="DateWheelPicker" key={p.variant} {...p}/>},
   {name:"WeekdayPicker", category:scheduleCategory, title:"重复周期", description:"ISO 周一为 1，周日为 7。once 表示仅一次，空数组表示尚未选重复日。",
-    example:'<WeekdayPicker defaultValue={[1, 3, 5]} onChange={setRepeat} />',
     render: p => <WeekExample key={p.variant} {...p}/>},
   {name:"ScheduleRow", category:scheduleCategory, title:"计划行", description:"开关和编辑相互独立。跨日标记、冲突检测和设备确认状态由业务传入。",
-    example:'<ScheduleRow label="夜间模式" start="22:30" end="06:30" endsNextDay description="每天" value={enabled} onChange={requestChange} />',
     render: p => <ScheduleExample key={p.variant} {...p}/>},
   {name:"DurationPicker", category:scheduleCategory, title:"运行时长", description:"时长与时区无关。value、min、max 和 step 均为秒，步长按零点计算，precision 用 hms、hm 或 ms。",
-    example:'<DurationPicker value={5400} max={28800} step={60} precision="hm" onConfirm={setSeconds} />',
     render: p => <PickerExample name="DurationPicker" key={p.variant} {...p}/>},
   {name:"Countdown", category:scheduleCategory, title:"设备倒计时", description:"展示传入的剩余秒数，null 保留未上报。只暴露可用操作。设备执行结果由外部传入，预览参数设置起始分钟数。",
-    example:'<Countdown label="定时关闭" status={status} value={remainingSeconds} onPause={pause} onResume={resume} />',
     render: p => <CountdownExample key={p.variant + p.value} {...p}/>}
 ];
 export default demos;

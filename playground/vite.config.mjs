@@ -5,6 +5,7 @@ import {defineConfig} from "vite";
 export default defineConfig({
   resolve: {
     alias: {
+      "@cubee-slide/cubee-ui/console": fileURLToPath(new URL("../src/console.tsx", import.meta.url)),
       "@cubee-slide/cubee-ui/react": fileURLToPath(new URL("../src/react.tsx", import.meta.url)),
       "@cubee-slide/cubee-ui": fileURLToPath(new URL("../src/index.ts", import.meta.url))
     }

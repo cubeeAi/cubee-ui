@@ -60,17 +60,14 @@ function UpdateExample({variant, value, customized, label, disabled}: DemoProps)
 const category = "OTA 固件升级";
 const demos: Demo[] = [
   {name:"OtaProgressRing", title:"升级进度环", category, description:"value 仅传单个模块真实的 0 至 100 进度。缺测传 null。",
-    example:'<OtaProgressRing value={63}/>',
     render:({variant, value, customized, label}) => <OtaProgressRing label={label || undefined}
       value={variant === "未知" ? null : variant === "63%" ? customized ? value : 63 : parseInt(variant, 10)}/>},
   {name:"OtaStatus", title:"升级阶段", category, description:"status 指定任务事实，label 可替换阶段文案。只有执行阶段使用环形进度。",
     variants:["当前版本", "提交中", "离线", "等待升级"],
-    example:'<OtaStatus status="confirming" value={100}/>',
     render:({variant, value, customized, label}) => <OtaStatus status={stages[variant]} label={label}
       description={variant === "当前版本" ? main.currentVersion : undefined}
       value={variant === "开始下载" ? 0 : variant === "确认版本" ? 100 : ["下载", "安装"].includes(variant) ? customized ? value : 63 : undefined}/>},
   {name:"OtaModuleRow", title:"固件模块", category, description:"同一版本仅显示一次。模块标签和进度独立，失败保留当前及目标版本。",
-    example:'<OtaModuleRow label="主控" currentVersion="1.2.1" targetVersion="1.2.2" status="downloading" progress={42}/>',
     render:({variant, label, value, customized}) => {
       const module = ["版本", "完成", "待确认", "未上报"].includes(variant) ? main : dsp;
       return <OtaModuleRow label={label || module.label} targetVersion={module.targetVersion}
@@ -79,10 +76,8 @@ const demos: Demo[] = [
         progress={["下载", "安装"].includes(variant) ? customized ? value : variant === "下载" ? 42 : 63 : undefined}/>;
     }},
   {name:"OtaUpdateCard", title:"固件更新卡片", category, description:"每个任务提供一个 onConfirm。自动重试、升级中隐藏入口，离线和提交中禁用。",
-    example:'<OtaUpdateCard status="available" modules={[{id:"main", label:"主控", currentVersion:"1.2.1", targetVersion:"1.2.2"}]} onConfirm={submit}/>',
     render:props => <UpdateExample key={props.variant} {...props}/>},
   {name:"OtaProgress", title:"升级流程", category, description:"模块 id 包含制品身份，多模块无总进度。只有 status 为 success 才提供 onComplete。",
-    example:'<OtaProgress status="installing" modules={[{id:"main", label:"主控", currentVersion:"1.2.1", targetVersion:"1.2.2", progress:63}]}/>',
     render:props => <ProgressExample key={props.variant} {...props}/>},
 ];
 export default demos;

@@ -13,7 +13,6 @@ export interface Demo {
   name: string;
   title: string;
   category: string;
-  example: string;
   description: string;
   render: (props: DemoProps) => ReactNode;
   variants?: string[];

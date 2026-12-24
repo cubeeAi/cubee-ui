@@ -150,9 +150,8 @@ function ScopeDemo({label, disabled, variant}: DemoProps) {
 
 const demos: Demo[] = [
   {name:"ProgressBar", title:"进度条", category:feedback, description:"value 为真实百分比，缺失显示等待。action 承接取消、继续等入口。",
-    example:'<ProgressBar label="正在保存录像" value={38}/>', render:props => <ProgressDemo key={props.variant} {...props}/>},
+    render:props => <ProgressDemo key={props.variant} {...props}/>},
   {name:"Steps", title:"执行步骤", category:feedback, description:"current 从 0 开始。进入最后一步后仍需等待成功回执。",
-    example:'<Steps label="正在下载" current={0} items={[{label:"下载"},{label:"安装"}]}/>',
     render:({variant, label, value, customized}) => {
       const stages = {
         下载中:[0, "正在下载资源", "下载完成后，鱼缸会自动安装。"],
@@ -166,50 +165,38 @@ const demos: Demo[] = [
         value={variant === "下载中" ? customized ? value : 63 : undefined}/>;
     }},
   {name:"InlineNotice", title:"行内提示", category:feedback, description:"持续信息跟随所在操作。错误使用 alert，其余提示使用 status。",
-    example:'<InlineNotice status="warning">更新期间请保持设备通电。</InlineNotice>',
     render:({variant, label}) => {
       const [status, message] = notices[variant as keyof typeof notices];
       return <InlineNotice status={status}>{label || message}</InlineNotice>;
     }},
   {name:"StatusBadge", title:"状态标记", category:feedback, description:"状态由文字和图标共同表达。",
-    example:'<StatusBadge status="offline">离线</StatusBadge>',
     render:({variant, label}) => <StatusBadge status={badges[variant as keyof typeof badges]}>{label || variant}</StatusBadge>},
   {name:"LoadMore", title:"加载更多", category:feedback, description:"点击加载下一页，失败后重试保留已有列表。",
-    example:'<LoadMore status="idle" onClick={nextPage}/>', render:props => <MoreDemo key={props.variant} {...props}/>},
+    render:props => <MoreDemo key={props.variant} {...props}/>},
   {name:"Skeleton", title:"骨架占位", category:feedback, description:"仅用于首次加载，刷新中保留已获取的数据。",
-    example:'<Skeleton variant="identity" label="正在加载设备"/>',
     render:({variant, label}) => <Skeleton label={label || undefined} variant={variant === "设备摘要" ? "identity" : variant === "设置组" ? "group" : "list"}/>},
   {name:"SearchBar", title:"搜索框", category:lists, description:"支持 value 或 defaultValue，onChange 接收关键词，回车时触发 onConfirm。",
-    example:'<SearchBar label="搜索时区" onChange={setQuery}/>',
     render:props => <SearchDemo key={props.variant} {...props}/>},
   {name:"ActionSheet", title:"操作菜单", category:lists, description:"调用方在 onClick 中决定下一步。删除等危险操作仍须业务确认。",
-    example:'<ActionSheet title="录像操作" open={open} onOpenChange={setOpen} items={[{label:"保存录像",onClick:save}]}/>',
     render:props => <ActionsDemo key={props.variant} {...props}/>},
   {name:"MediaListItem", title:"媒体记录", category:lists, description:"缩略图与可播放状态独立。仅事件不显示播放标识。",
-    example:'<MediaListItem label="14:36:08" description="事件录像" duration="00:28" onClick={play}/>',
     render:props => <MediaDemo key={props.variant} {...props}/>},
   {name:"Metric", title:"设备读数", category:lists, description:"传 null 展示缺测，0 保持原样。最近值用 description 标注时间。",
-    example:'<Metric label="温度" value={23.6} unit="°C"/>',
     render:({variant, value, customized, label}) => <Metric style={{width:166, maxWidth:"100%"}} label={label || "温度"} unit="°C" icon={<Thermometer aria-hidden/>}
       value={variant === "零值" ? 0 : variant === "未上报" ? null : customized ? value : 23.6} description={variant === "最近值" ? "最近一次同步" : undefined}/>},
   ...ota,
   {name:"ScopePicker", title:"访问范围", category:sharing, description:"传入当前账号可见的选项。筛选变化和进入管理是两个独立事件。",
-    example:'<ScopePicker options={[{value:"all", label:"全部"}]} defaultValue="all" onChange={setScope}/>',
     render:props => <ScopeDemo key={props.variant} {...props}/>},
   {name:"AccessRow", title:"设备访问权限", category:sharing, description:"每个能力分别展示授权状态。核实中、未授权或撤销时不生成操作。",
-    example:'<AccessRow label="设备信息" status="allowed" statusLabel="可查看"/>',
     render:({variant, label}) => {
       const [name, description, status] = access[variant as keyof typeof access];
       return <AccessRow label={label || name} status={status} description={description} statusLabel={variant}/>;
     }},
   {name:"ShareExpiry", title:"分享有效期", category:sharing, description:"预设由业务提供，子项插入日期和时刻。示例基准为 2026 年 12 月 22 日 12 时。",
-    example:'<ShareExpiry options={[{value:"forever", label:"不限期"}]} defaultValue="forever"/>',
     render:props => <ExpiryDemo key={props.variant} {...props}/>},
   {name:"ConnectionSteps", title:"设备连接步骤", category:sharing, description:"发现、连接、确认各自响应设备事件。失败后由调用方提供重试。",
-    example:'<ConnectionSteps label="正在搜索" items={[{label:"发现"},{label:"配对"}]} current={0}/>',
     render:props => <ConnectDemo key={props.variant} {...props}/>},
   {name:"EventTimeline", title:"事件记录", category:sharing, description:"按调用方传入的时间顺序展示。业务侧先过滤未获授权的条目。",
-    example:'<EventTimeline items={[{id:"e1", label:"照明已开启", time:"18:30"}]}/>',
     render:({variant, label}) => <EventTimeline items={variant === "无记录" ? [] : events.filter(event => event.id === variant)
       .map(event => ({...event,label:label || event.label}))}/>},
 ];

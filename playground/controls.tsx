@@ -179,82 +179,65 @@ function Cover({variant, label, disabled, value, customized}: DemoProps) {
 
 const demos: Demo[] = [
   {name:"SegmentedControl", category:choice, title:"分段选择", description:"options 传入互斥选项。value 代表已确认项，target 与 status 表示正在切换的目标。",
-    example:'<SegmentedControl label="灵敏度" value={level} options={levels} onChange={setLevel} />',
     render: ({variant, label, disabled}) => <SegmentedControl key={variant} label={label || variant}
       options={choices(variant === "录像模式" ? ["事件录像","全时录像"] : ["低","中","高"])}
       defaultValue={variant === "未同步" ? null : variant === "录像模式" ? 0 : 1} target={2}
       disabled={disabled} status={variant === "调整中" ? "pending" : undefined} readOnly={variant === "只读"}/>},
   {name:"Tabs", category:choice, title:"标签页", description:"方向键、Home、End 在可用标签间移动。panel 可返回当前项关联的内容。",
-    example:'<Tabs label="分类" options={tabs} defaultValue="all" panel={showTab} />',
     render: ({variant, label, disabled}) => <Tabs key={variant} label={label || variant} disabled={disabled}
       options={choices(variant === "商店" ? ["鱼苗","鱼食","摆件","造景"] : variant === "仓库" ? ["成鱼","鱼苗","道具"] : ["全部","已解锁"])}
       defaultValue={variant === "仓库" ? 0 : 1}/>},
   {name:"CheckboxRow", category:choice, title:"复选行", description:"部分选择传入 indeterminate，点击后通过 onChange(true) 请求全选。",
-    example:'<CheckboxRow label="全选" value={all} indeterminate={partial} onChange={toggleAll} />',
     render:p => <Batch key={p.variant} {...p}/>},
   {name:"FilterChip", category:choice, title:"筛选项", description:"二态筛选。受控使用 value，非受控使用 defaultValue。",
-    example:'<FilterChip label="人形" defaultValue={false} onChange={togglePerson} />', render:p => <Chip key={p.variant} {...p}/>},
+    render:p => <Chip key={p.variant} {...p}/>},
   {name:"FilterSheet", category:choice, title:"筛选面板", description:"groups 描述单选和多选组。onConfirm 返回新筛选条件，关闭后丢弃未应用的草稿。",
-    example:'<FilterSheet title="筛选" groups={groups} value={filters} open={open} onOpenChange={setOpen} onConfirm={apply} />',
     render:p => <Filters key={p.variant} {...p}/>},
   {name:"SelectionBar", category:choice, title:"批量操作", description:"count 和 total 表示当前范围数量。loading 锁定核实中的操作，actions 决定可见入口。",
-    example:'<SelectionBar label={summary} count={count} total={total} actions={actions} onChange={selectAll} />',
     render:p => <Batch key={p.variant} bar {...p}/>},
   {name:"Stepper", category:choice, title:"步进器", description:"min、max 和 step 决定下一档。上下界相等时保留值并禁用双键。",
-    example:'<Stepper label="数量" min={1} max={8} defaultValue={3} />',
     render:({variant,label,disabled}) => <Stepper style={{width:202, maxWidth:"100%"}} key={variant} label={label || "数量"} min={1} max={variant === "单一可选值" ? 1 : 8}
       disabled={disabled || variant === "禁用"} defaultValue={variant === "最大值" ? 8 : ["增减","禁用"].includes(variant) ? 3 : 1}/>},
   {name:"ModeTile", category:mode, title:"模式项", description:"value 标记当前模式，status 为 pending 时展示待确认提示。",
-    example:'<ModeTile label="天气" icon={<Sun/>} value={isWeather} onClick={chooseWeather} />',
     render:p => <Tile key={p.variant} {...p}/>},
   {name:"ModeGrid", category:mode, title:"模式选择", description:"点击后可模拟确认或拒绝。勾选保留在已上报的模式，目标值不覆盖当前值。",
-    example:'<ModeGrid label="模式" options={modes} value={actual} target={target} status={status} onChange={requestMode} />',
     render:p => <Modes key={p.variant} {...p}/>},
   {name:"ActionToolbar", category:mode, title:"快捷操作", description:"actions 中每个操作有独立 active、loading、disabled 与 onClick。",
-    example:'<ActionToolbar label="播放控制" actions={controls} />', render:p => <Toolbar key={p.variant} {...p}/>},
+    render:p => <Toolbar key={p.variant} {...p}/>},
   {name:"SelectMenu", category:mode, title:"展开选择", description:"可传 description 说明选项，方向键移动，Enter 选择，Esc 返回。compact 省略触发器标签。",
-    example:'<SelectMenu label="画质" options={qualities} value={quality} onChange={requestQuality} />',
     render:({variant,label,disabled}) => <SelectMenu style={{width:248, maxWidth:"100%"}} key={variant} label={label || "画质"} defaultOpen={variant !== "折叠"} disabled={disabled}
       defaultValue={2} options={choices(["省流","标准","高清","超高清"]).map(o => ({...o, description:["360p","720p","1080p","1440p"][o.value]}))}
       status={variant === "等待切换" ? "pending" : "idle"} target={3}/>},
   {name:"CommandButton", category:mode, title:"命令按钮", description:"onClick 只发起操作。提交、等待、同步期间禁用，超时后应先由外层校准状态。",
-    example:'<CommandButton label="入房" status={status} onClick={join} />', render:p => <Command key={p.variant} {...p}/>},
+    render:p => <Command key={p.variant} {...p}/>},
   {name:"TrendCard", category:data, title:"读数趋势", description:"按等距 samples 绘图，null 断开曲线。拖动或用方向键查看对应采样，value 为采样索引。",
-    example:'<TrendCard label="温度" samples={samples} unit="℃" onChange={setSampleIndex} />', render:p => <Trend key={p.variant} {...p}/>},
+    render:p => <Trend key={p.variant} {...p}/>},
   {name:"LevelGauge", category:data, title:"量程读数", description:"已知量程用 min 和 max，状态由 tone 和 description 给出。未知值不显示填充。",
-    example:'<LevelGauge label="水位" min={0} max={100} value={reading} unit="%" />',
     render:({variant:v, label, value, customized}) => <LevelGauge label={label || (v === "滤芯余量" ? v : "水位")} min={0} max={100} unit="%"
       value={v === "未知" ? null : v === "空" ? 0 : v === "偏低" ? 12 : v === "偏高" ? 95 : customized ? value : v === "滤芯余量" ? 37 : 68}
       icon={v === "滤芯余量" ? <Wind/> : <Droplet/>} tone={v === "空" ? "error" : v.startsWith("偏") ? "warning" : "info"}
       description={v === "滤芯余量" ? "预计可用 18 天" : v === "未知" ? null : v === "水位" ? "正常" : v === "空" ? "水箱已空" : "水位" + v}/>},
   {name:"RangeSlider", category:data, title:"阈值区间", description:"两端可输入、拖动或按键修改。超出范围或次序错误不提交。onChange 只在有效手势结束或输入框失焦时触发。",
-    example:'<RangeSlider label="湿度提醒" min={0} max={100} defaultValue={[35,70]} unit="%" onChange={setRange} />',
     render:p => <Range key={p.variant} {...p}/>},
   {name:"BatteryStatus", category:data, title:"电池与供电", description:"百分比和供电状态独立。低电、已充满等状态由业务传入。",
-    example:'<BatteryStatus status="charging" value={charge} />',
     render:({variant:v,label,value,customized}) => <BatteryStatus style={{width:172, maxWidth:"100%"}} label={label || "电池状态"} value={v === "未上报" ? null : v === "电量低" ? 12 : v === "已充满" ? 100 : customized ? value : v === "充电中" ? 45 : 62}
       status={v === "未上报" ? "unknown" : v === "外接电源" ? "external" : v === "已充满" ? "full" : v === "电量低" ? "low" : v === "充电中" ? "charging" : "battery"}/>},
   {name:"ColorControl", category:device, title:"色温与色相", description:"variant 决定光谱，范围、步长、单位由设备提供。一次滑动结束时才触发 onChange。",
-    example:'<ColorControl variant="hue" label="色相" min={0} max={360} value={hue} onChange={requestHue} unit="°" />',
     render:({variant:v,label,disabled}) => v === "色相" ? <ColorControl key={v} variant="hue" label={label || "色相"} unit="°" min={0} max={360} defaultValue={180} disabled={disabled}/>
       : <ColorControl key={v} variant="temperature" label={label || "色温"} unit=" K" min={2700} max={6500} minLabel="2700 K · 暖" maxLabel="冷 · 6500 K"
         defaultValue={v === "未同步" ? null : v === "冷光" ? 5500 : v === "只读" || v === "待确认" ? 4000 : 3000} disabled={disabled} step={100}
         readOnly={v === "只读"} status={v === "待确认" ? "pending" : undefined}/>},
   {name:"Setpoint", category:device, title:"目标设定", description:"description 展示实测值，value 是已确认的设定值，target 仅表示待确认的目标。",
-    example:'<Setpoint label="目标温度" min={16} max={30} step={0.5} value={reported} onChange={adjust} unit="℃" />',
     render:p => <Temperature key={p.variant} {...p}/>},
   {name:"LevelSelector", category:device, title:"档位选择", description:"选项顺序由 options 决定。自动档是单独的值。限制项传入 disabled。",
-    example:'<LevelSelector label="风速" options={levels} value={level} onChange={adjust} />',
     render:({variant:v,label,disabled}) => <LevelSelector key={v} label={label || "风速"} icon={<Fan/>}
       options={choices(["自动","1","2","3","4","5"]).map(o => ({...o, description:o.value ? o.label + " 档" : o.label, disabled:v === "受限" && o.value > 2}))}
       disabled={disabled || v === "未知"} readOnly={v === "只读"} defaultValue={v === "未知" ? null : v === "自动" ? 0 : v === "受限" ? 2 : 3}
       target={4} status={v === "待确认" ? "pending" : "idle"} description={v === "受限" ? "睡眠模式 · 最高 2 档" :
         v === "待确认" ? "正在切换到 4 档" : v === "只读" ? "只读 · 3 档" : undefined}/>},
   {name:"DirectionPad", category:device, title:"方向调节", description:"默认点击一步。hold 仅用于支持长按的设备，释放、失焦或撤权会发出停止意图。blocked 标明已到达的边界。",
-    example:'<DirectionPad label="方向" variant="hold" blocked={limits} onChange={move} />',
     render:p => <Directions key={p.variant} {...p}/>},
   {name:"CoverControl", category:device, title:"开合控制", description:"动作由 actions 决定。value 指示运动状态，已上报位置才传入 position。运动中突出停止。",
-    example:'<CoverControl label="窗帘" value={state} position={percent} onChange={request} />',
     render:p => <Cover key={p.variant} {...p}/>}
 ];
 export default demos;

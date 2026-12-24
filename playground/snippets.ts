@@ -1,8 +1,9 @@
 import type {ControlStatus} from "../src/react";
 import type {Field} from "../src/index";
-import type {Demo, DemoProps} from "./catalog";
+import type {DemoProps} from "./catalog";
 
 export const modes = [{label:"阅读",value:"read"},{label:"夜间",value:"night"}];
+export const codeVariant = "代码示例";
 
 /** 文档代码与图册用相同的边界值和初始回执，区分默认值与手动覆盖。 */
 export function initialLevel(name:string, {variant:v, value, customized}:DemoProps){
@@ -66,26 +67,16 @@ export const settings = defineSettings({
   }
   const imports=icon?", Icon":v==="可复制"?", Button":"";
   if(v==="可复制") lines.push('    action={<Button variant="text" onClick={() => navigator.clipboard.writeText(value)}>复制</Button>}');
+  const stateType=type==="switch"?"boolean | null":type==="select"?"string | number | boolean | null":type==="slider"?"number | undefined":"";
   const react=`import React from "react";
 import { ${name}${imports} } from "@cubee-slide/cubee-ui/react";
 import "@cubee-slide/cubee-ui/styles.css";
 
 export default function Example() {
-  const [value${type==="info"?"":", setValue"}] = React.useState(${JSON.stringify(value)});
+  const [value${type==="info"?"":", setValue"}] = React.useState${stateType?"<"+stateType+">":""}(${JSON.stringify(value)});
   return <${name}
 ${lines.join("\n")}
     value={value}/>;
 }`;
   return {react,declaration};
-}
-
-/** 其余示例沿用各分册的用法片段，管理组件从控制台入口导入。 */
-export function reactSnippet(item:Demo,codeName:string){
-  if(item.name==="Tokens") return item.example;
-  const endpoint=["DeviceDeleteRow","DeviceSharingSettingsGroup","ConsoleSettingsPage"].includes(codeName)?"console":"react";
-  const imports=codeName==="Toast"?"ToastProvider, useToast":codeName;
-  return `import { ${imports} } from "@cubee-slide/cubee-ui/${endpoint}";
-import "@cubee-slide/cubee-ui/styles.css";
-
-${item.example}`;
 }
