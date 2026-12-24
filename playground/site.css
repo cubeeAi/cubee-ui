@@ -131,6 +131,8 @@ body:has(.mast) { background:var(--cui-surface); }
 .stage iframe { display:block; margin:auto; border:none; height:clamp(440px,calc(100dvh - 324px),844px); }
 .standalone { padding:20px 12px; }
 @media(max-width:1023px) {
+  .mast nav { margin-left:24px; gap:16px; }
+  .utilities span { display:none; }
   .hero { padding-inline:28px; grid-template-columns:1fr minmax(340px,.92fr); }
   .intro h1 { font-size:clamp(3.4rem,7vw,4.5rem); }
   .intro p { font:var(--cui-detail); }
@@ -150,9 +152,11 @@ body:has(.mast) { background:var(--cui-surface); }
   .mast>div { padding:0 12px 0 18px; }
   .brand { font-size:1.16rem; gap:8px; }
   .brand img { width:26px; }
-  .utilities span,.mast nav { display:none; }
+  .mast nav { display:none; }
   .menu-toggle { display:inline-flex; }
-  .mast nav.expanded { display:flex; position:absolute; top:100%; left:0; right:0; padding:6px 16px; background:var(--cui-surface); height:auto; box-shadow:var(--cui-shadow); margin:0; justify-content:space-around; gap:8px; }
+  .mast nav.expanded { display:grid; grid-template-columns:repeat(4,1fr); position:absolute; top:100%; left:0; right:0; padding:6px 16px; background:var(--cui-surface); height:auto; box-shadow:var(--cui-shadow); margin:0; gap:0; }
+  .mast nav.expanded a { justify-content:center; min-height:44px; }
+  .mast nav.expanded a[target="_blank"] { grid-column:span 2; border-top:var(--hairline); }
   .home { background:radial-gradient(ellipse 95% 450px at 52% 54%,var(--cui-soft),transparent); }
   .hero { grid-template-columns:100%; padding:34px 16px 26px; gap:26px; }
   .intro { text-align:center; }

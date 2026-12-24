@@ -6,7 +6,7 @@
   },
   "description": "Cubee 雾青设计系统、设备设置声明与 React 控件",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cubeeAi/cubee-ui.git"

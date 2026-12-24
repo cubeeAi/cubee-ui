@@ -2,7 +2,7 @@
 
 雾青设计系统提供设备控制、表单、日期、共享、升级及设置模板。访问 [中文文档站](https://cubeeai.github.io/cubee-ui/)，从[快速开始](https://cubeeai.github.io/cubee-ui/#guide)运行台灯示例，或打开[组件文档](https://cubeeai.github.io/cubee-ui/#SliderRow)查看可交互预览和 API。
 
-[组件开发与选型](GUIDE.md) · 图册节点与进度见源码仓库的 [PROGRESS.md](https://github.com/cubeeAi/cubee-ui/blob/main/PROGRESS.md)
+[组件开发与选型](GUIDE.md) · [图册进度](https://github.com/cubeeAi/cubee-ui/blob/main/PROGRESS.md) · [控制台 SDK](https://cubeeai.github.io/cubee-console-sdk/) · [产品工具](https://cubeeai.github.io/cubee-product-tools/) · [MIT 许可证](LICENSE)
 
 ```sh
 npm ci
@@ -170,7 +170,7 @@ React 组件的图标属性 `icon` 接收 React 节点，例如 `<Sun/>`，声�
 | React 页面缺少样式 | 检查是否导入 `@cubee-slide/cubee-ui/styles.css`，以及构建工具是否保留 CSS |
 | 升级后旧包行为 | 未声明 `settings` 的旧包沿用宿主默认设置。只认识 `mount` 的旧宿主忽略新增导出 |
 
-组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@2.0.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://github.com/cubeeAi/cubee-console-sdk#readme)。
+组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@2.0.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://cubeeai.github.io/cubee-console-sdk/guide/device)。
 
 ### 编辑状态与主题
 
@@ -228,4 +228,4 @@ export const deviceInfo = defineDeviceInfo({groups:[{
 
 `info` 可用 `field` 指定对象内一个子字段。需要 Wi-Fi 时在分组内加入 `{type:"wifi"}`，按物模型申请读取 `rssi`、`wifiConnected` 或 `wifiInfo`。明确有线时隐藏，设备离线、Wi-Fi 未连接和未上报分别展示。无产品声明时通用页仅按可用信息判断适用性。
 
-完全自定义时从入口导出 `pages = {deviceInfo: mountProduct(Info), settings: mountProduct(Settings), effects: mountProduct(Effects)}`，其中每个组件都能通过 `useConsoleSdk()` 调用 `sdk.close()` 返回，也可以用原生 JS 实现同步挂载。复用已有路由时可传入 `{initialPath:"settings"}`。自定义信息页优先于声明，需自行安排受控的系统操作。可直接复用 `/react` 的 `SettingsPage`、`DeviceInfoGroups` 和 `WifiInformationRow`。使用产品工具 2.1 及支持此协议的宿主。公开页面注册和授权规则见 [SDK](https://github.com/cubeeAi/cubee-console-sdk#readme)。
+完全自定义时从入口导出 `pages = {deviceInfo: mountProduct(Info), settings: mountProduct(Settings), effects: mountProduct(Effects)}`，其中每个组件都能通过 `useConsoleSdk()` 调用 `sdk.close()` 返回，也可以用原生 JS 实现同步挂载。复用已有路由时可传入 `{initialPath:"settings"}`。自定义信息页优先于声明，需自行安排受控的系统操作。可直接复用 `/react` 的 `SettingsPage`、`DeviceInfoGroups` 和 `WifiInformationRow`。使用产品工具 2.1 及支持此协议的宿主。公开页面注册和授权规则见 [SDK 自定义页面](https://cubeeai.github.io/cubee-console-sdk/guide/pages)。

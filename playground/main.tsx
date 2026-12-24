@@ -104,7 +104,7 @@ const links = [
   ["", "首页"], ["guide","指南"], [defaultName,"组件"], ["lamp","设备示例"]
 ];
 
-/** 通过哈希切换文档，独立示例和图册继续在站点当前路径解析。 */
+/** 站内文档通过哈希切换。外部文档另开标签页，保留当前组件的模拟状态。 */
 function Site(){
   const [selected,select]=useState(location.hash.slice(1));
   const [dark,toggle]=useState(params.get("theme")==="dark");
@@ -140,6 +140,8 @@ function Site(){
         <nav aria-label="站点导航" className={menu?"expanded":""}>
           {links.map(([name,label])=><a href={"#"+name} key={name} aria-current={name===active?"page":undefined}
             onClick={()=>expand(false)}>{label}</a>)}
+          <a href="https://cubeeai.github.io/cubee-console-sdk/" target="_blank" rel="noreferrer" onClick={()=>expand(false)}>控制台 SDK <ExternalLink size={14} aria-hidden/></a>
+          <a href="https://cubeeai.github.io/cubee-product-tools/" target="_blank" rel="noreferrer" onClick={()=>expand(false)}>产品工具 <ExternalLink size={14} aria-hidden/></a>
         </nav>
         <div className="utilities">
           <span>v{version}</span>
