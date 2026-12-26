@@ -28,11 +28,11 @@ npm run dev
 下面的示例用 [Cubee UI](https://www.npmjs.com/package/@cubee-slide/cubee-ui) 声明设置项，用 [控制台 SDK](https://www.npmjs.com/package/@cubee-slide/cubee-console-sdk) 提供 `Mount` 类型。
 
 ```sh
-npm install @cubee-slide/cubee-ui@2.0.0
-npm install -D @cubee-slide/cubee-console-sdk@2.1.0
+npm install @cubee-slide/cubee-ui@2.0.1
+npm install -D @cubee-slide/cubee-console-sdk@2.1.1
 ```
 
-如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-slide-cubee-ui-2.0.0.tgz` 和 `./cubee-slide-cubee-console-sdk-2.1.0.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
+如果拿到的是离线文件，可将上述包名分别替换为 `./cubee-slide-cubee-ui-2.0.1.tgz` 和 `./cubee-slide-cubee-console-sdk-2.1.1.tgz`。项目采用 ES 模块。产品声明入口不执行 React 代码，原生 JavaScript、Vue 和 React 项目均可使用。
 
 假设你的台灯物模型里有一个数值属性 `brightness`，范围 0 到 100。将下面的代码保存为 `detail.ts`。已有控制台只需增加 `settings` 导出，保留自己的 `mount`。
 
@@ -111,7 +111,7 @@ const nightGroup = {
 
 ## React 快速开始
 
-在已有 React 18.3 或 19 工程中用 `npm install @cubee-slide/cubee-ui@2.0.0` 安装组件库。将下面的代码保存为 `App.tsx`，即可在本机预览开关、摘要和分组分隔线。示例更新的是 React 状态，不连接设备。
+在已有 React 18.3 或 19 工程中用 `npm install @cubee-slide/cubee-ui@2.0.1` 安装组件库。将下面的代码保存为 `App.tsx`，即可在本机预览开关、摘要和分组分隔线。示例更新的是 React 状态，不连接设备。
 
 ```tsx
 import { useState } from "react";
@@ -170,7 +170,7 @@ React 组件的图标属性 `icon` 接收 React 节点，例如 `<Sun/>`，声�
 | React 页面缺少样式 | 检查是否导入 `@cubee-slide/cubee-ui/styles.css`，以及构建工具是否保留 CSS |
 | 升级后旧包行为 | 未声明 `settings` 的旧包沿用宿主默认设置。只认识 `mount` 的旧宿主忽略新增导出 |
 
-组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@2.0.0` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://cubeeai.github.io/cubee-console-sdk/guide/device)。
+组件库版本、设置声明版本和产品版本独立管理。`@cubee-slide/cubee-ui@2.0.1` 提供 v1 声明。若要在独立页面下发真实命令，请阅读 [控制台 SDK 使用指南](https://cubeeai.github.io/cubee-console-sdk/guide/device)。
 
 ### 编辑状态与主题
 
@@ -195,7 +195,7 @@ React 组件的图标属性 `icon` 接收 React 节点，例如 `<Sun/>`，声�
 
 ### React 产品页
 
-`@cubee-slide/cubee-ui/console` 为可选入口，需要安装 React、React DOM、react-router-dom 7.18.4 和 `@cubee-slide/cubee-console-sdk@2.1.0`。路由、状态和提示按每次挂载隔离。属性操作经过 SDK 权限检查和设备回执确认。
+`@cubee-slide/cubee-ui/console` 为可选入口，需要安装 React、React DOM、react-router-dom 7.18.4 和 `@cubee-slide/cubee-console-sdk@2.1.1`。路由、状态和提示按每次挂载隔离。属性操作经过 SDK 权限检查和设备回执确认。
 
 ```tsx
 import "@cubee-slide/cubee-ui/styles.css";
