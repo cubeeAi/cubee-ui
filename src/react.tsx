@@ -14,6 +14,7 @@ export * from "./feedback.js";
 export * from "./icons.js";
 export * from "./product.js";
 export * from "./toast.js";
+export * from "./live-player.js";
 import { useIntent } from "./intent.js";
 
 export { DeviceInfoGroups, WifiInformationRow } from "./info-groups.js";

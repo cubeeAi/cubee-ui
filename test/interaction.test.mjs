@@ -1,15 +1,87 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {JSDOM} from "jsdom";
-import {act, createElement as h} from "react";
+import {act, createElement as h, useRef} from "react";
 
 const window = new JSDOM('<main></main>', {pretendToBeVisual: true}).window;
 for (const key of ["window","document","HTMLElement","HTMLInputElement","NodeFilter","Node","Element",
   "MutationObserver","Event","CustomEvent","getComputedStyle","DocumentFragment"]) globalThis[key] = window[key];
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const {createRoot} = await import("react-dom/client");
-const {SliderRow, SwitchRow, SelectRow} = await import("@cubee-slide/cubee-ui/react");
+const {SliderRow, SwitchRow, SelectRow, LivePlayer, useLiveFullscreen} = await import("@cubee-slide/cubee-ui/react");
 const query = (s) => document.querySelector(s);
+
+test("直播卡片全屏保留同一画面和两个快捷操作，详情封面无需开播也能进入和恢复",async()=>{
+  const root = createRoot(query("main"));
+  const events = [];
+  const viewport = event => events.push(event.detail);
+  document.addEventListener("cui-live-viewport",viewport);
+  function Viewer({scene,state}) {
+    const ref = useRef(null);
+    return h(LivePlayer,{scene,state,containerRef:ref,view:useLiveFullscreen(ref),
+      audio:{listenPhase:"off",availability:"ready"},onListen:()=>{},onPause:()=>{},
+      quality:{value:"sd",options:[{value:"sd",label:"标清",badge:"720P"}],onChange:()=>{}}},
+      h("video"));
+  }
+  const click = label => act(()=>query('[aria-label="'+label+'"]').click());
+  try {
+    await act(()=>root.render(h(Viewer,{scene:"card",state:"playing"})));
+    const video = query("video");
+    await click("隐藏直播操作");
+    assert.ok(query("[data-clean]"));
+    await click("显示直播操作");
+    await click("全屏观看");
+    assert.equal(query("video"),video);
+    assert.deepEqual([...document.querySelectorAll(".cui-live-bar button")].map(b=>b.getAttribute("aria-label")),["开启声音","暂停观看"]);
+    await click("退出全屏");
+    await act(()=>root.render(h(Viewer,{scene:"detail",state:"idle"})));
+    await click("全屏观看");
+    assert.ok(query(".cui-live-full"));
+    assert.equal(query("video"),video);
+    assert.ok(query('[aria-haspopup="dialog"]').disabled);
+    await act(()=>root.unmount());
+    assert.deepEqual(events,[true,false,true,false]);
+  } finally {
+    document.removeEventListener("cui-live-viewport",viewport);
+  }
+});
+
+test("手机浏览器详情从封面全屏时请求横屏，系统退出后释放方向", async () => {
+  const root = createRoot(query("main"));
+  const calls = [];
+  const media = window.matchMedia;
+  const orientation = Object.getOwnPropertyDescriptor(window.screen, "orientation");
+  window.matchMedia = () => ({matches:true});
+  Object.defineProperty(window.screen,"orientation",{configurable:true,value:{
+    lock:async mode=>calls.push(mode),unlock:()=>calls.push("unlock")
+  }});
+  document.fullscreenEnabled = true;
+  function Detail() {
+    const ref = useRef(null);
+    return h(LivePlayer,{scene:"detail",state:"idle",containerRef:ref,view:useLiveFullscreen(ref)},h("video"));
+  }
+  try {
+    await act(()=>root.render(h(Detail)));
+    const element = query(".cui-live");
+    element.requestFullscreen = async () => {
+      document.fullscreenElement = element;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    };
+    await act(async()=>query('[aria-label="全屏观看"]').click());
+    assert.deepEqual(calls,["landscape"]);
+    document.fullscreenElement = null;
+    await act(()=>document.dispatchEvent(new Event("fullscreenchange")));
+    assert.deepEqual(calls,["landscape","unlock"]);
+    assert.equal(query(".cui-live-full"),null);
+  } finally {
+    await act(()=>root.unmount());
+    window.matchMedia = media;
+    if (orientation) Object.defineProperty(window.screen,"orientation",orientation);
+    else delete window.screen.orientation;
+    delete document.fullscreenEnabled;
+    delete document.fullscreenElement;
+  }
+});
 
 /** 触发浏览器原生输入路径，不直接调用组件内部回调。 */
 async function drag(value) {

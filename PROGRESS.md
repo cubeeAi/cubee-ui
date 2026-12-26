@@ -1,5 +1,7 @@
 # 雾青组件重构进度
 
+扩展图册 [LivePlayer](playground/feedback.tsx) 使用 [正式组件](src/live-player.tsx)，包含卡片与详情两个交互示例，无对应 Figma 节点。见 [交互测试](test/interaction.test.mjs)。
+
 [设计源](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/) 共 86 个变体集、2 个独立主组件、452 个组件节点、96 个图标。下表按主组件顺序，状态区分工程实现、示例、测试与浏览器验收。
 
 ## 读表说明

@@ -7,6 +7,7 @@ import "../src/styles.css";
 import "../src/datetime.css";
 import "../src/controls.css";
 import "../src/feedback.css";
+import "../src/live-player.css";
 import "./site.css";
 import {Code, Syntax} from "./code";
 import {Home, Tutorial, Simulator, version} from "./lamp";

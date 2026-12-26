@@ -1,0 +1,59 @@
+/* 控件只占画面边缘。全屏背景覆盖整个视口，安全区只约束按钮。 */
+.cui-live { position:relative; width:100%; aspect-ratio:16/9; color:white; background:black; overflow:hidden; }
+.cui-live-stage { position:absolute; inset:0; }
+.cui-live :is(video,audio) { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.cui-live.cui-live-full,.cui-live:fullscreen {
+  position:fixed; inset:0; width:100%; height:100dvh; aspect-ratio:auto; z-index:90; overscroll-behavior:none;
+  --live-top:max(12px,var(--safe-top, var(--cui-safe-top)));
+  --live-left:max(16px,var(--safe-left, var(--cui-safe-left)));
+  --live-right:max(16px,var(--safe-right, var(--cui-safe-right)));
+  --live-bottom:max(16px,var(--safe-bottom, var(--cui-safe-bottom)));
+}
+.cui-live .cui-live-toggle,.cui-live-chrome { position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:none; }
+.cui-live-chrome { pointer-events:none; }
+.cui-live[data-clean] .cui-live-chrome { visibility:hidden; }
+.cui-live-chrome button { pointer-events:auto; touch-action:manipulation; }
+.cui-live .cui-live-key { display:grid; place-items:center; flex:none; min-width:48px; min-height:48px; padding:0; border:0; border-radius:50%; background:none; color:white; }
+.cui-live-key svg { width:24px; height:24px; filter:drop-shadow(0 1px 2px #0008); }
+.cui-live-key span { border:2px solid currentColor; padding:1px 4px; border-radius:6px; font:600 13px/18px var(--cui-font); }
+.cui-live .cui-live-key:disabled { opacity:.6; }
+.cui-live .cui-live-key:focus-visible,.cui-live .cui-live-toggle:focus-visible { outline:2px solid white; outline-offset:-3px; }
+.cui-live .cui-live-key:active:not(:disabled) { background:#ffffff40; }
+.cui-live-top,.cui-live-tools,.cui-live-bar,.cui-live-actions { display:flex; align-items:center; }
+.cui-live-top,.cui-live-bar,.cui-live-actions { position:absolute; box-sizing:border-box; }
+.cui-live-top { inset:0 0 auto; padding:var(--live-top,0px) var(--live-right,0px) 20px var(--live-left,0px); background:linear-gradient(#000b,#0007 65%,transparent); }
+.cui-live-tools { margin-left:auto; gap:12px; }
+.cui-live-bar { inset:auto 0 0; justify-content:space-around; padding:16px 4px max(8px,3%); background:linear-gradient(transparent,#0009); }
+.cui-live[data-scene=card] .cui-live-bar { justify-content:space-between; padding-inline:16px; padding-bottom:max(12px,4%); }
+.cui-live[data-scene=card] .cui-live-bar button { background:#ffffff38; backdrop-filter:blur(6px); }
+.cui-live-full .cui-live-top { gap:12px; }
+.cui-live-full[data-scene=card] .cui-live-bar,.cui-live-actions {
+  inset:auto var(--live-right) var(--live-bottom) auto; flex-direction:column; gap:clamp(8px,5dvh,28px); padding:0; background:none;
+}
+.cui-live-full[data-scene=card] .cui-live-bar {
+  right:max(24px,var(--live-right)); bottom:max(24px,var(--live-bottom)); gap:clamp(20px,8dvh,40px);
+}
+.cui-live-actions { top:calc(var(--live-top) + 56px); justify-content:space-evenly; gap:4px; }
+.cui-live-actions button { background:#14181eaa; color:white; border-radius:50%; width:48px; height:48px; }
+.cui-live-actions button[aria-pressed=true] { background:var(--cui-soft); color:var(--cui-accent); }
+.cui-live-options { display:grid; }
+.cui-live-options button { display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:8px 16px; color:var(--cui-text); border-radius:12px; font:var(--cui-body); }
+.cui-live-options button[aria-pressed=true] { background:var(--cui-soft); color:var(--cui-accent); font-weight:600; }
+.cui-live-spin { animation:cui-live-spin 1s linear infinite; }
+@keyframes cui-live-spin { to { transform:rotate(1turn); } }
+@media (orientation:portrait), (max-height:260px) {
+  .cui-live-actions,.cui-live-full[data-scene=card] .cui-live-bar { inset:auto var(--live-right) var(--live-bottom) var(--live-left); flex-direction:row; justify-content:space-evenly; }
+}
+/* 手机浏览器不允许锁定方向时，画面和 Web 面板一起转向。系统转为横屏后自动取消。 */
+@media (orientation:portrait) and (pointer:coarse) and (max-width:600px) {
+  html:not([data-ipc-native]) .cui-live-full[data-scene=detail] .cui-live-stage {
+    width:100dvh; height:100dvw; transform-origin:0 0; transform:translateX(100dvw) rotate(90deg);
+    --live-top:max(12px,var(--cui-safe-right)); --live-bottom:max(16px,var(--cui-safe-left));
+    --live-left:max(16px,var(--cui-safe-top)); --live-right:max(16px,var(--cui-safe-bottom));
+  }
+  html:not([data-ipc-native]) .cui-live-full .cui-live-actions {
+    inset:calc(var(--live-top) + 56px) var(--live-right) var(--live-bottom) auto; flex-direction:column;
+  }
+  .cui-live-full .cui-sheet { max-height:calc(100dvw - 16px); }
+}
+@media (prefers-reduced-motion:reduce) { .cui-live-spin { animation:none; } }

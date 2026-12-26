@@ -25,6 +25,10 @@
 
 通过 `/console` 挂载的产品可从 `device.thumbnailRef`、`device.thumbnailUrl` 读取当前授权的设备封面。两者均可缺省。按设备和引用区分版本，使用本次有效链接，撤权或切换设备时清除旧图。已选择的历史录像使用对应片段的封面。
 
+### 直播播放器
+
+从 `/react` 导入 `LivePlayer` 和 `useLiveFullscreen`。容器引用交给二者，媒体节点作为 children 保持挂载，播放状态以调用方的真实回执为准。卡片传入 header，详情按权限传入 quality 与 actions。点击画面切换工具层，播放时无操作 3.5 秒收起，暂停、错误与选档期间保持可操作。全屏通过 `cui-live-viewport` 布尔事件通知宿主适配系统栏。产品负责退出路由时的会话释放和系统返回绑定。
+
 ## 图册索引
 
 [图册](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=0-1) 决定组合和视觉，[主组件](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=2-2) 确定变体与属性，[基础样式](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=2-3) 确定变量与图标。`ActionButton` 与 `Button` 共用同一实现，悬停、按下和焦点交由浏览器处理。图册中的具体产品名、示例值与网关能力只出现在预览或产品中。

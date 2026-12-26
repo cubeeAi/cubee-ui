@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bluetooth, CircleCheck, Cpu, Download, House, LayoutGrid, LoaderCircle, Monitor, Play, Power, Search,
   Share2, Thermometer, Trash2, TriangleAlert, Video, VideoOff } from "lucide-react";
 import { AccessRow, ActionSheet, Button, ConnectionSteps, DateField, EventTimeline, InlineNotice, LoadMore,
-  MediaListItem, Metric, ProgressBar, ScopePicker, SearchBar, ShareExpiry, Skeleton, StatusBadge, Steps, TimeField } from "../src/react";
+  LivePlayer, useLiveFullscreen, MediaListItem, Metric, ProgressBar, ScopePicker, SearchBar, ShareExpiry, Skeleton, StatusBadge, Steps, TimeField } from "../src/react";
 import type { Demo, DemoProps } from "./catalog";
 import ota from "./feedback-ota";
 
@@ -83,6 +83,23 @@ function ActionsDemo({label, variant, disabled}: DemoProps) {
 }
 
 /** 可回放与播放中状态由列表持有，缺图不影响播放入口。 */
+/** 图册只模拟播放状态，操作和画质选择使用正式播放器。 */
+function LiveDemo({variant}: DemoProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const view = useLiveFullscreen(ref);
+  const [playing, play] = useState(true);
+  const [quality, select] = useState("standard");
+  const [listen, toggle] = useState(false);
+  const card = variant === "卡片";
+  return <LivePlayer containerRef={ref} view={view} scene={card ? "card" : "detail"} state={playing ? "playing" : "idle"}
+    onPause={playing ? () => play(false) : undefined} onResume={() => play(true)}
+    audio={{listenPhase:listen ? "listening" : "off", listenRequested:listen, availability:"ready", capabilities:{listen:true}, device:{microphoneEnabled:true}}}
+    onListen={() => toggle(!listen)} quality={card ? undefined : {value:quality, onChange:select, options:[
+      {value:"standard", badge:"720P", label:"720P 标准"}, {value:"hd", badge:"1080P", label:"1080P 高清"}]}}>
+    <div style={{background:"linear-gradient(150deg,#326877,#13212e)",height:"100%",display:"grid",placeItems:"center"}}>{playing ? "实时预览" : "已暂停"}</div>
+  </LivePlayer>;
+}
+
 function MediaDemo({variant, label, disabled}: DemoProps) {
   const [active, setActive] = useState(variant === "当前片段" || variant === "已选");
   const event = variant === "仅事件", loading = variant === "加载中", selectable = variant === "已选";
@@ -179,6 +196,8 @@ const demos: Demo[] = [
     render:props => <SearchDemo key={props.variant} {...props}/>},
   {name:"ActionSheet", title:"操作菜单", category:lists, description:"调用方在 onClick 中决定下一步。删除等危险操作仍须业务确认。",
     render:props => <ActionsDemo key={props.variant} {...props}/>},
+  {name:"LivePlayer", title:"直播播放器", category:lists, description:"卡片提供快速预览，详情可选择画质。点击画面切换控件，进入全屏保留原媒体节点。",
+    variants:["卡片","详情"], render:props => <LiveDemo key={props.variant} {...props}/>},
   {name:"MediaListItem", title:"媒体记录", category:lists, description:"缩略图与可播放状态独立。仅事件不显示播放标识。",
     render:props => <MediaDemo key={props.variant} {...props}/>},
   {name:"Metric", title:"设备读数", category:lists, description:"传 null 展示缺测，0 保持原样。最近值用 description 标注时间。",

@@ -128,6 +128,21 @@ export const interactions = {
 };
 
 export const descriptions = {
+  LivePlayer: {
+    containerRef:"播放器根节点，和 useLiveFullscreen 共用同一个引用。",
+    view:"当前播放器的全屏状态和切换方法。",
+    scene:"卡片提供快捷预览，详情展示完整工具。",
+    state:"媒体状态，播放中传 playing，其他状态保留操作提示。",
+    children:"持续挂载的媒体表面、封面和状态提示。",
+    header:"卡片的设备摘要与进入按钮。",
+    actions:"详情全屏时使用的操作按钮组。",
+    notice:"全屏或卡片内的音频状态提示。",
+    audio:"收听状态、权限和设备麦克风能力。",
+    onListen:"请求切换收听，省略时隐藏声音按钮。",
+    onPause:"可暂停时传入，用于暂停当前观看。",
+    onResume:"暂停后继续播放，未传入且不可暂停时禁用。",
+    quality:"详情可用的真实画质档位、当前值、锁定状态及切换回调。"
+  },
   common: {
     label:"用户可读的名称，也用于识别操作对象。例如用“卧室亮度”区分同页多个控件。",
     title:"当前区域的标题，用简短文字说明下方内容或要执行的操作。",

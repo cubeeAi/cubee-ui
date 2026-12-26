@@ -1,8 +1,21 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { LivePlayer, useLiveFullscreen } from "@cubee-slide/cubee-ui/react";
 import { ProgressBar, Steps, ConnectionSteps, InlineNotice, StatusBadge, LoadMore,
   Skeleton, SearchBar, ActionSheet, MediaListItem, Metric, ScopePicker, ShareExpiry,
   AccessRow, EventTimeline, OtaProgressRing, OtaStatus, OtaModuleRow, OtaUpdateCard,
   OtaProgress, Button, DateField, type OtaStage } from "@cubee-slide/cubee-ui/react";
+
+/** 卡片和详情传入相同的媒体表面。由媒体回调同步播放状态，全屏切换时保留视频节点。 */
+export function LivePlayerExample() {
+  const ref = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const view = useLiveFullscreen(ref);
+  return <LivePlayer scene="card" containerRef={ref} view={view} state={playing ? "playing" : "idle"}
+    onPause={playing ? () => video.current?.pause() : undefined} onResume={() => video.current?.play()}>
+    <video ref={video} playsInline muted onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}/>
+  </LivePlayer>;
+}
 
 /** 进度来自下载任务，取消操作放在 action 插槽里。点取消后由页面切换到结果文案，进度条本身不负责中断请求。 */
 export function ProgressBarExample() {
