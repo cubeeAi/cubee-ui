@@ -85,6 +85,28 @@ test("独立产品页只读取获权遥测，卸载后停止渲染", async () =>
   assert.equal(query("main").textContent,"");
 });
 
+test("设备封面随宿主更新或撤回，不依赖遥测值变化", async () => {
+  const {mountProduct} = await import("@cubee-slide/cubee-ui/console");
+  const {createConsoleHost} = await import("@cubee-slide/cubee-console-sdk");
+  const snapshot = {online:true, telemetry:{}};
+  let deviceInfo = {thumbnailRef:"v1", thumbnailUrl:"cover-1"};
+  const permissions = {read:[],write:[],events:[]};
+  const host = createConsoleHost({deviceId:"a", name:"A", permissions, snapshot, get deviceInfo(){return deviceInfo;},
+    capabilities:{"media.live":{supported:true, authorized:true, available:true}}, close(){}, reportError(){assert.fail();}},
+    permissions, {required:[], optional:["media.live"]});
+  const mount = mountProduct(({device}) => h("span", null, device.thumbnailRef, device.thumbnailUrl));
+  let stop;
+  await act(() => {stop = mount(query("main"), host.sdk);});
+  assert.equal(query("main").textContent, "v1cover-1");
+  deviceInfo = {thumbnailRef:"v2", thumbnailUrl:"cover-2"};
+  await act(() => host.update(snapshot));
+  assert.equal(query("main").textContent, "v2cover-2");
+  deviceInfo = {};
+  await act(() => host.update(snapshot));
+  assert.equal(query("main").textContent, "");
+  await act(() => {stop(); host.dispose();});
+});
+
 test("机主分享和删除行共用禁用状态，删除只打开宿主确认，非机主无删除入口", async () => {
   const {mountProduct, DeviceSharingSettingsGroup, DeviceDeleteRow} = await import("@cubee-slide/cubee-ui/console");
   const {createConsoleHost} = await import("@cubee-slide/cubee-console-sdk");

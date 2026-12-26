@@ -19,6 +19,10 @@ export interface DeviceResponse {
   lastSeen?: string | null;
   model?: string | null;
   productIcon?: string | null;
+  /** 设备封面的版本标识，配合设备编号区分图片。 */
+  thumbnailRef?: string | null;
+  /** 当前授权的临时链接，缺失时清除旧图。 */
+  thumbnailUrl?: string | null;
   productKey?: string;
   access?: {owner: boolean; bound: boolean; scopes: string[]; sources?: string[]; sharedByName?: string | null};
   canWrite(id: string): boolean;
