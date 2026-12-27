@@ -8,7 +8,7 @@ for (const key of ["window", "document", "HTMLElement", "HTMLInputElement", "Nod
   "MutationObserver", "Event", "CustomEvent", "getComputedStyle", "DocumentFragment"]) globalThis[key] = win[key];
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const {createRoot} = await import("react-dom/client");
-const {ActionSheet, Button, ConnectionSteps, LoadMore, MediaListItem, Metric, OtaModuleRow, OtaProgress,
+const {ActionSheet, Button, ConnectionSteps, LoadMore, MediaListItem, MessageRow, Metric, OtaModuleRow, OtaProgress,
   OtaProgressRing, OtaStatus, OtaUpdateCard, ProgressBar, ScopePicker, SearchBar, ShareExpiry, Skeleton, Steps} =
     await import("@cubee-slide/cubee-ui/react");
 const find = selector => document.querySelector(selector);
@@ -186,6 +186,39 @@ test("步骤确认独立，失败可重试。分页等待和结束时不会重�
   await render(LoadMore, {status:"end", onClick:request});
   assert.equal(find("button"), null);
   assert.equal(requests, 1);
+});
+
+test("消息行等待读取确认才移除红点，已读邀请仍可处理", async t => {
+  const render = view(t);
+  let opens = 0;
+  const props = {label:"家庭邀请", description:"加入山茶小屋", unread:true, actionLabel:"去处理", onClick:() => opens++};
+  await render(MessageRow, props);
+  assert.equal(all("button").length, 1);
+  assert.equal(find("button").type, "button");
+  await act(() => find("button").click());
+  assert.equal(opens, 1);
+  assert.ok(find('[role="img"][aria-label="未读"]'));
+  assert.doesNotMatch(text(), /已读|未读/);
+  await render(MessageRow, {...props, unread:false});
+  assert.equal(find('[aria-label="未读"]'), null);
+  assert.match(text(), /去处理/);
+  await act(() => find("button").click());
+  assert.equal(opens, 2);
+});
+
+test("附图点击只打开一次，禁用或撤下图片不影响消息内容", async t => {
+  const render = view(t);
+  let opens = 0;
+  const props = {label:"检测到移动", time:"09:32", unread:true, onClick:() => opens++};
+  await render(MessageRow, {...props, image:h("img", {alt:"客厅抓拍"})});
+  await act(() => find('img[alt="客厅抓拍"]').click());
+  assert.equal(opens, 1);
+  await render(MessageRow, {...props, disabled:true});
+  await act(() => find("button").click());
+  assert.equal(opens, 1);
+  assert.equal(find("img"), null);
+  assert.match(text(), /检测到移动.*09:32/);
+  assert.ok(find('[aria-label="未读"]'));
 });
 
 test("读数零值不丢失，异常值省略单位，长名称保留，事件不提供播放入口", async t => {

@@ -60,6 +60,36 @@ export function ActionSheet({title, open, onOpenChange, items, loading, trigger,
   </BottomSheet>;
 }
 
+export interface MessageRowProps extends Appearance {
+  label: string;
+  description?: string;
+  icon?: ReactNode;
+  time?: string;
+  actionLabel?: string;
+  image?: ReactNode;
+  unread: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
+/** 收件箱整行打开。红点只跟随已确认的阅读状态，处理入口与阅读状态相互独立。 */
+export function MessageRow({label, description, icon, time, actionLabel, image, unread, disabled, onClick,
+  className = "", style}: MessageRowProps) {
+  return <button type="button" className={"cui-row cui-message " + className} style={style}
+    disabled={disabled} onClick={onClick}>
+    {icon && <span className="cui-icon" aria-hidden="true">{icon}</span>}
+    <span className="cui-label">
+      <span className="cui-message-heading">
+        <span>{label}{unread && <span className="cui-message-dot" role="img" aria-label="未读"/>}</span>
+        {time && <span className="cui-message-time">{time}</span>}
+        {actionLabel && <span className="cui-message-action">{actionLabel}</span>}
+      </span>
+      {description && <small>{description}</small>}
+    </span>
+    {image && <span className="cui-message-image">{image}</span>}
+  </button>;
+}
+
 interface MediaProps extends Appearance {
   label: string;
   description?: ReactNode;

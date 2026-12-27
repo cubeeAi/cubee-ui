@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Bluetooth, CircleCheck, Cpu, Download, House, LayoutGrid, LoaderCircle, Monitor, Play, Power, Search,
-  Share2, Thermometer, Trash2, TriangleAlert, Video, VideoOff } from "lucide-react";
+  Cctv, Share2, Thermometer, Trash2, TriangleAlert, Video, VideoOff, WifiOff } from "lucide-react";
 import { AccessRow, ActionSheet, Button, ConnectionSteps, DateField, EventTimeline, InlineNotice, LoadMore,
-  LivePlayer, useLiveFullscreen, MediaListItem, Metric, ProgressBar, ScopePicker, SearchBar, ShareExpiry, Skeleton, StatusBadge, Steps, TimeField } from "../src/react";
+  LivePlayer, useLiveFullscreen, MediaListItem, MessageRow, Metric, ProgressBar, ScopePicker, SearchBar, ShareExpiry, Skeleton, StatusBadge, Steps, TimeField } from "../src/react";
 import type { Demo, DemoProps } from "./catalog";
 import ota from "./feedback-ota";
 
@@ -98,6 +98,26 @@ function LiveDemo({variant}: DemoProps) {
       {value:"standard", badge:"720P", label:"720P 标准"}, {value:"hd", badge:"1080P", label:"1080P 高清"}]}}>
     <div style={{background:"linear-gradient(150deg,#326877,#13212e)",height:"100%",display:"grid",placeItems:"center"}}>{playing ? "实时预览" : "已暂停"}</div>
   </LivePlayer>;
+}
+
+// 抓拍示意图只在带图示例中加载，避免所有文档页都下载图片。
+const CameraPreview = lazy(async () => {
+  const {default: src} = await import("./message-camera.png?inline");
+  return {default: () => <img src={src} alt="客厅抓拍示意图"/>};
+});
+
+/** 模拟阅读回执。打开邀请后保留处理入口，只有收到处理结果才会改变邀请状态。 */
+function MessageDemo({variant, label, disabled}: DemoProps) {
+  const [unread, setUnread] = useState(variant !== "已读");
+  const messages = {
+    待处理: {label:"家庭邀请", description:"林夏邀请你加入「山茶小屋」", icon:<House/>, actionLabel:"去处理"},
+    带图未读: {label:"检测到移动", description:"客厅 · 小瞳摄像头", icon:<Cctv/>, time:"09:32",
+      image:<Suspense fallback={null}><CameraPreview/></Suspense>},
+    未读: {label:"设备已离线", description:"书房 · 桌面小夜灯", icon:<WifiOff color="var(--cui-warning)"/>, time:"08:15"},
+    已读: {label:"设备分享已接受", description:"陈宇接受了卧室阅读灯的分享", icon:<Share2/>, time:"20:46"}
+  };
+  const item = messages[variant as keyof typeof messages] ?? messages.待处理;
+  return <MessageRow {...item} label={label || item.label} disabled={disabled} unread={unread} onClick={() => setUnread(false)}/>;
 }
 
 function MediaDemo({variant, label, disabled}: DemoProps) {
@@ -198,6 +218,8 @@ const demos: Demo[] = [
     render:props => <ActionsDemo key={props.variant} {...props}/>},
   {name:"LivePlayer", title:"直播播放器", category:lists, description:"卡片提供快速预览，详情可选择画质。点击画面切换控件，进入全屏保留原媒体节点。",
     variants:["卡片","详情"], render:props => <LiveDemo key={props.variant} {...props}/>},
+  {name:"MessageRow", title:"消息行", category:lists, description:"点击整行模拟已读，红点消失。待处理邀请保留处理入口，设备消息可带抓拍图。",
+    render:props => <MessageDemo key={props.variant} {...props}/>},
   {name:"MediaListItem", title:"媒体记录", category:lists, description:"缩略图与可播放状态独立。仅事件不显示播放标识。",
     render:props => <MediaDemo key={props.variant} {...props}/>},
   {name:"Metric", title:"设备读数", category:lists, description:"传 null 展示缺测，0 保持原样。最近值用 description 标注时间。",

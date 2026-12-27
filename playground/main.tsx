@@ -39,7 +39,8 @@ const foundations:Demo[] = [
 const catalog = [...foundations,...components].map(c=>{
   const source = figma.find(x=>x.name===c.name);
   const variants = [...new Set([...(source?.variants??[]),...(c.variants??[])])];
-  return {...c, id: source?.id, variantIds:source?.variantIds, variants:variants.length?variants:["默认"]};
+  return {...c, id: source?.id, fileKey:source?.fileKey ?? "3LZqhiWg0ftFcmZXhzCHNA",
+    variantIds:source?.variantIds, variants:variants.length?variants:["默认"]};
 });
 const groups = [...new Set(catalog.map(c=>c.category))];
 const params = new URLSearchParams(location.search);
@@ -239,7 +240,7 @@ function Details({item,theme}:{item:Item;theme:string}){
         </button>)}
       </div>}
       <p>{item.description}</p>
-      {import.meta.env.DEV && item.id && <a href={"https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id="+(item.variantIds?.[item.variants.indexOf(active)]??item.id).replace(":","-")} target="_blank" rel="noreferrer">Figma <ExternalLink size={16}/></a>}
+      {import.meta.env.DEV && item.id && <a href={"https://www.figma.com/design/"+item.fileKey+"/?node-id="+(item.variantIds?.[item.variants.indexOf(active)]??item.id).replace(":","-")} target="_blank" rel="noreferrer">Figma <ExternalLink size={16}/></a>}
       <h2>使用示例</h2>
       {doc && <p className="usage">{doc.usage}</p>}
       {(doc?.source || item.variants.length>1) && variants}

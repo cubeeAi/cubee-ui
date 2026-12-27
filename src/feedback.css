@@ -119,6 +119,23 @@ div.cui-load-more, .cui-button.cui-load-more:disabled[aria-busy=true][data-varia
 .cui-sheet-actions .cui-row::after { display:none; }
 .cui-sheet-actions .cui-row:has(+ .cui-row)::after { display:block; inset:auto 0 calc(-1px - var(--cui-gap-12)) var(--cui-gap-36); }
 .cui-sheet-actions .cui-row:not([data-danger]) .cui-icon, .cui-sheet-actions .cui-row:disabled .cui-icon { color:inherit; }
+/* 文字和图标沿用设置行的分隔线，附图跨两列，加载失败后允许调用方撤下图片。 */
+.cui-row.cui-message { display:grid; grid-template-columns:minmax(0,1fr); padding:var(--cui-inset); }
+.cui-message:has(> .cui-icon) { grid-template-columns:var(--cui-icon) minmax(0,1fr); }
+.cui-message-heading { display:flex; align-items:center; gap:var(--cui-gap-8); flex-wrap:wrap; }
+.cui-message-heading > :first-child { flex:1 1 6em; }
+.cui-message-dot {
+  display:inline-block; vertical-align:middle; margin-inline-start:var(--cui-gap-8);
+  width:var(--cui-gap-8); height:var(--cui-gap-8); border-radius:50%; background:var(--cui-error);
+}
+.cui-message-time { color:var(--cui-sub); font:var(--cui-small); font-variant-numeric:tabular-nums; }
+.cui-message-action {
+  padding:var(--cui-gap-4) var(--cui-gap-8); font:var(--cui-group-title);
+  color:var(--cui-accent); background:var(--cui-soft); border-radius:var(--cui-radius-100);
+}
+.cui-message-image { grid-column:1 / -1; aspect-ratio:16/9; width:100%; border-radius:var(--cui-radius-12); overflow:hidden; }
+.cui-message-image:empty { display:none; }
+.cui-message-image > img { display:block; width:100%; height:100%; object-fit:cover; }
 .cui-media-item, .cui-events li, .cui-access, .cui-scope-manage {
   display:flex; align-items:center; text-align:start; gap:var(--cui-gap-12); width:100%; padding:var(--cui-inset);
   margin:0; color:var(--cui-text); background:var(--cui-surface); font:var(--cui-value); border:0;

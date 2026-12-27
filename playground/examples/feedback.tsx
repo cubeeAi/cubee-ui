@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { LivePlayer, useLiveFullscreen } from "@cubee-slide/cubee-ui/react";
 import { ProgressBar, Steps, ConnectionSteps, InlineNotice, StatusBadge, LoadMore,
-  Skeleton, SearchBar, ActionSheet, MediaListItem, Metric, ScopePicker, ShareExpiry,
+  Skeleton, SearchBar, ActionSheet, MediaListItem, MessageRow, Icon, Metric, ScopePicker, ShareExpiry,
   AccessRow, EventTimeline, OtaProgressRing, OtaStatus, OtaModuleRow, OtaUpdateCard,
   OtaProgress, Button, DateField, type OtaStage } from "@cubee-slide/cubee-ui/react";
 
@@ -98,6 +98,13 @@ export function ActionSheetExample() {
       setSaved(true);
       setOpen(false);
     }}]}/>;
+}
+
+/** 点击模拟收到已读回执。实际接入时按消息 ID 同步各分类的阅读状态，邀请是否待处理单独判断。 */
+export function MessageRowExample() {
+  const [unread, setUnread] = useState(true);
+  return <MessageRow label="家庭邀请" description="林夏邀请你加入「山茶小屋」"
+    icon={<Icon name="house"/>} actionLabel="去处理" unread={unread} onClick={() => setUnread(false)}/>;
 }
 
 /** 在批量管理页点击录像切换选中状态。播放页则应按实际播放器状态传 playing，点击本身不会播放视频。 */

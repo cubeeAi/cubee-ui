@@ -143,6 +143,7 @@ export default function App() {
 | `DeviceIdentityCard` | `name`、`product`、`image`、`online`。由调用方传图片节点，支持复用缓存 |
 | `SettingsGroup` | `title` 和相邻的行组件。自动隐藏最后一行的分隔线 |
 | `SettingRow` | `label`、`icon`、`description`、`trailing`、`danger`、`onClick`。支持 ref 和原生 button 属性 |
+| [`MessageRow`](https://cubeeai.github.io/cubee-ui/#MessageRow) | `label`、`unread`、`onClick`。可传摘要、时间、附图和处理提示。未读以红点显示，阅读回执与邀请处理结果独立。见[消息与通知设置](GUIDE.md#消息与通知设置) |
 | `InformationRow` | `label`、`value`、`action`。复制等动作放在独立的操作区域 |
 | `SwitchRow` | 受控 `value` 和 `onChange(boolean)`。传入 `undefined` 表示未知 |
 | `SelectRow` | 受控 `value`、`options` 和 `onChange(value)`，在弹层中选择 |

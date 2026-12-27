@@ -30,7 +30,7 @@ try{
   for(const path of [".","./styles.css","./react","./console"]) assert.ok(installed.exports[path],path);
   assert.equal(installed.exports["./product"], undefined);
   const components=await import(pathToFileURL(file("node_modules/"+pkg.name+"/dist/react.js")).href);
-  for (const name of ["DeviceSettingsButton","ProductImage","WifiSignal","getWifiSignal","NumberWheel"]) assert.ok(components[name],name);
+  for (const name of ["DeviceSettingsButton","ProductImage","WifiSignal","getWifiSignal","NumberWheel","MessageRow"]) assert.ok(components[name],name);
   const readme=(await readFile(file("node_modules/"+pkg.name+"/README.md"),"utf8")).replaceAll("\r\n","\n");
   assert.ok(readme.includes(filename));
   for(const [ext,name] of [["ts","detail.ts"],["tsx","App.tsx"]]){

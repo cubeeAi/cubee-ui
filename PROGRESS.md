@@ -1,5 +1,14 @@
 # 雾青组件重构进度
 
+[消息行 MessageRow](src/feedback-list.tsx) 使用独立的[消息与通知设置设计稿](https://www.figma.com/design/IFwVXQOjm2hhW9GZkcw5KX/?node-id=3-18)。[图册示例](playground/feedback.tsx) 与 [交互测试](test/feedback.test.mjs) 覆盖阅读状态、邀请与附图。原图册 88 组、452 个节点，加上消息行后共 89 组、456 个映射节点。图册按文件和节点 ID 定位变体。
+
+| 变体 | 设计节点 | 交互 |
+| --- | --- | --- |
+| 待处理 | [3:176](https://www.figma.com/design/IFwVXQOjm2hhW9GZkcw5KX/?node-id=3-176) | 收到已读回执后保留处理提示 |
+| 带图未读 | [3:189](https://www.figma.com/design/IFwVXQOjm2hhW9GZkcw5KX/?node-id=3-189) | 附图与整行共用打开入口 |
+| 未读 | [3:205](https://www.figma.com/design/IFwVXQOjm2hhW9GZkcw5KX/?node-id=3-205) | 标题后显示红点 |
+| 已读 | [3:223](https://www.figma.com/design/IFwVXQOjm2hhW9GZkcw5KX/?node-id=3-223) | 无红点，可再次打开 |
+
 扩展图册 [LivePlayer](playground/feedback.tsx) 使用 [正式组件](src/live-player.tsx)，包含卡片与详情两个交互示例，无对应 Figma 节点。见 [交互测试](test/interaction.test.mjs)。
 
 [设计源](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/) 共 86 个变体集、2 个独立主组件、452 个组件节点、96 个图标。下表按主组件顺序，状态区分工程实现、示例、测试与浏览器验收。

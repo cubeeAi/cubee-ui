@@ -1,6 +1,6 @@
 # 雾青组件开发与选型
 
-用 `npm ci` 安装，在仓库运行 `npm run dev`。按中文名、组件名或类别搜索。在例子中切换变体、主题、画布宽度和参数，查看相同入口提取的 Props 类型。通过独立预览测试键盘、触摸与浮层。根目录 [README](README.md) 提供安装与可编译的设置示例，源码仓库的 `PROGRESS.md` 逐一列出 88 组主组件、节点、工程文件与验收范围。
+用 `npm ci` 安装，在仓库运行 `npm run dev`。按中文名、组件名或类别搜索。在例子中切换变体、主题、画布宽度和参数，查看相同入口提取的 Props 类型。通过独立预览测试键盘、触摸与浮层。根目录 [README](README.md) 提供安装与可编译的设置示例，源码仓库的 `PROGRESS.md` 列出原图册 88 组主组件、扩展组件、设计节点、工程文件与验收范围。
 
 ## 文档站维护
 
@@ -29,6 +29,16 @@
 
 从 `/react` 导入 `LivePlayer` 和 `useLiveFullscreen`。容器引用交给二者，媒体节点作为 children 保持挂载，播放状态以调用方的真实回执为准。卡片传入 header，详情按权限传入 quality 与 actions。点击画面切换工具层，播放时无操作 3.5 秒收起，暂停、错误与选档期间保持可操作。全屏通过 `cui-live-viewport` 布尔事件通知宿主适配系统栏。产品负责退出路由时的会话释放和系统返回绑定。
 
+### 消息与通知设置
+
+收件箱从 `@cubee-slide/cubee-ui/react` 导入 [MessageRow](https://cubeeai.github.io/cubee-ui/#MessageRow)。每条消息用一个按钮，点击、回车和空格都触发 `onClick`。只展示时间与事件的只读记录仍用 `EventTimeline`。
+
+- `label` 为标题，`description` 为摘要，`time` 由页面按用户时区格式化。传入 `unread={true}` 时显示红点，读屏可识别未读状态。打开消息后由页面根据回执按消息 ID 更新全部和分类视图，失败时保留红点。
+- 待处理邀请传 `actionLabel="去处理"`。这是整行的操作提示，不单独绑定点击。阅读不代表接受或拒绝，邀请处理完再移除提示。
+- `image` 接收可选的 16:9 附图节点。页面按当前授权提供图片和替代文字，加载失败时撤下附图并保留正文。图标和图片中不要嵌套按钮或链接。
+- 页面用 `Tabs` 切换全部、系统通知和设备通知，用 `SettingsGroup` 分组。系统通知下的家庭分享和设备分享分别用 `SwitchRow`。设备通知用 `NavigationRow` 进入设备列表，每台设备一行 `SwitchRow`，控制是否接收该设备的通知，不细分事件类型。
+- 定时免打扰用 `ScheduleRow` 展示开关和跨日时段，用 `WeekdayPicker` 选择重复日期。系统通知和设备通知可分别静音。通知偏好、免打扰规则与消息保留由业务端处理。
+
 ## 图册索引
 
 [图册](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=0-1) 决定组合和视觉，[主组件](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=2-2) 确定变体与属性，[基础样式](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=2-3) 确定变量与图标。`ActionButton` 与 `Button` 共用同一实现，悬停、按下和焦点交由浏览器处理。图册中的具体产品名、示例值与网关能力只出现在预览或产品中。
@@ -45,7 +55,7 @@
 | [08 选择与筛选](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=23-4001) | 分段选择、Tabs、过滤与批量操作 |
 | [09 模式与控制](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=23-4372) | ModeGrid、工具栏与命令 |
 | [10 进度与反馈](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=23-5127) | 步骤、进度、通知与骨架 |
-| [11 查找与列表](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=24-5118) | 搜索、选择面板、媒体条目与指标 |
+| [11 查找与列表](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=24-5118) | 搜索、选择面板、媒体条目与指标。消息行来自[消息与通知设置设计稿](https://www.figma.com/design/IFwVXQOjm2hhW9GZkcw5KX/?node-id=3-18) |
 | [12 五款产品复用清单](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=24-5475) | 按下表划分公共能力与业务 |
 | [13 OTA 固件升级](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=28-7766) | 模块、进度环、版本与升级过程 |
 | [14 传感器与阈值](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=34-5881) | 趋势、量程、双端阈值、电池 |
@@ -66,7 +76,7 @@
 | 小夜灯 | `ModeGrid`、`SwitchRow`、`SliderRow`、`ColorControl` | 档位表、灯光效果、设备支持的范围 |
 | Cubee AI | `NumberWheel`、`ConfirmDialog`、`CommandButton`、`InlineNotice` | 语音房间、音量映射、音频会话 |
 
-表中是选型建议，只有设备声明支持的能力才可用。登录与账号优先原生表单、`TextField` 和 `PasswordField`。家庭和房间管理用设置行、选择面板与确认框。列表使用身份卡、信号与状态。分享用 `ScopePicker`、`AccessRow`、`ShareExpiry`，通知与事件用 `EventTimeline`。选择器不决定访问权，宿主和服务端仍需判定实际授权。
+表中是选型建议，只有设备声明支持的能力才可用。登录与账号优先原生表单、`TextField` 和 `PasswordField`。家庭和房间管理用设置行、选择面板与确认框。列表使用身份卡、信号与状态。分享用 `ScopePicker`、`AccessRow`、`ShareExpiry`，收件箱用 `MessageRow`，只读事件用 `EventTimeline`。选择器不决定访问权，宿主和服务端仍需判定实际授权。
 
 ## API 与交互
 
