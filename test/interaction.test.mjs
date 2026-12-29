@@ -329,6 +329,60 @@ test("弹层使用实例主题，未选项不带箭头，确认框可指定容�
   container.remove();
 });
 
+test("确认框聚焦安全操作，等待期间保留两个按钮，禁止取消、关闭和重复提交", async () => {
+  const {ConfirmDialog} = await import("@cubee-slide/cubee-ui/react");
+  const root = createRoot(query("main"));
+  const changes = [];
+  let submits = 0;
+  const render = loading => act(() => root.render(h(ConfirmDialog, {
+    title:"删除设备", description:"删除后将失去控制权。", open:true, loading, danger:true,
+    cancelLabel:"保留设备", confirmLabel:loading ? "删除中…" : "确认删除",
+    onConfirm:() => submits++, onOpenChange:value => changes.push(value)
+  })));
+  try {
+    await render(false);
+    const [cancel, confirm] = document.querySelectorAll(".cui-panel .cui-buttons button");
+    assert.equal(document.activeElement, cancel);
+    await act(() => confirm.click());
+    await render(true);
+    assert.equal(query(".cui-buttons button:first-child"), cancel);
+    assert.equal(query(".cui-buttons button:last-child"), confirm);
+    assert.ok(cancel.disabled && confirm.disabled);
+    assert.equal(confirm.textContent, "删除中…");
+    assert.equal(confirm.getAttribute("aria-busy"), "true");
+    await act(() => {
+      cancel.click();
+      confirm.click();
+      document.dispatchEvent(new window.KeyboardEvent("keydown", {key:"Escape", bubbles:true, cancelable:true}));
+    });
+    assert.equal(submits, 1);
+    assert.deepEqual(changes, []);
+    await render(false);
+    assert.ok(!cancel.disabled && !confirm.disabled);
+    await act(() => cancel.click());
+    assert.deepEqual(changes, [false]);
+  } finally {
+    await act(() => root.unmount());
+  }
+});
+
+test("公共错误转换保留业务原因和字段提示，屏蔽传输异常、技术正文和堆栈", async () => {
+  const {getErrorMessage} = await import("@cubee-slide/cubee-ui/console");
+  const fallback = "录像记录读取失败，请重试";
+  const request = (status, data) => Object.assign(new Error("Request failed with status code " + status),
+    {isAxiosError:true, response:{status, data}});
+  const reason = "当前设备没有可访问的录像。";
+  assert.equal(getErrorMessage(request(400, {code:"A0401", message:reason}), fallback), reason);
+  assert.equal(getErrorMessage(request(400, {code:"A0401", message:"参数错误", details:{id:" ", date:"日期范围过大"}}), fallback), "日期范围过大");
+  assert.equal(getErrorMessage(new Error("仅机主可以分享设备"), fallback), "仅机主可以分享设备");
+  for (const error of [request(503), request(503, "<html>代理错误</html>"), request(400, {message:"Malformed JSON request"}),
+    request(503, {message:"<html>网关异常</html>"}), request(500, {message:'{"message":"服务异常"}'}),
+    request(400, {message:"加载失败\n    at request (internal.js:1:2)"}), new Error("Network Error"),
+    Object.assign(new Error("网络异常"), {isAxiosError:true}), null]) {
+    assert.equal(getErrorMessage(error, fallback), fallback);
+  }
+});
+
 test("混合设置复用首页，返回保护未保存修改，撤销能力立即关闭页面并清理订阅",async()=>{
   const {mountProduct,ConsoleSettingsPage}=await import("@cubee-slide/cubee-ui/console");
   const {createConsoleHost}=await import("@cubee-slide/cubee-console-sdk");

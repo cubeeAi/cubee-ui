@@ -150,6 +150,7 @@ button.cui-row:active:enabled { background:var(--cui-soft); }
 .cui-panel p { margin:0; font:var(--cui-detail); color:var(--cui-sub); }
 .cui-buttons { flex-wrap:wrap; }
 .cui-buttons .cui-button { flex:1 1 7rem; }
+.cui-panel[role=alertdialog] > .cui-buttons .cui-button[aria-busy=true] { padding-inline:var(--cui-gap-8); }
 .cui-sheet { width:min(calc(100% - var(--cui-gap-32)),360px); gap:var(--cui-gap-12); padding:var(--cui-gap-16); }
 .cui-panel-heading { min-height:var(--cui-touch); }
 .cui-panel > small[role=alert] { color:var(--cui-error); font:var(--cui-small); }
@@ -205,12 +206,17 @@ button.cui-row:active:enabled { background:var(--cui-soft); }
 .cui-time-range legend { margin-bottom:var(--cui-gap-8); padding:0; font:var(--cui-value); }
 .cui-time-range > small { flex-basis:100%; color:var(--cui-error); font:var(--cui-small); }
 .cui-panel { max-height:calc(100dvh - var(--cui-safe-top) - var(--cui-gap-32)); }
-.cui-overlay[data-state=open] { animation:cui-fade var(--cui-motion) var(--cui-ease); }
-.cui-panel[data-state=open] { animation:cui-appear var(--cui-motion) var(--cui-ease); }
-.cui-overlay[data-state=closed] { animation:cui-fade var(--cui-motion) var(--cui-ease) reverse; }
-.cui-panel[data-state=closed] { animation:cui-appear var(--cui-motion) var(--cui-ease) reverse; }
+/* Radix 通过动画名称的变化决定是否等待退出完成，同名反播会直接卸载。 */
+@media (prefers-reduced-motion:no-preference) {
+  .cui-overlay[data-state=open] { animation:cui-fade var(--cui-motion) var(--cui-ease); }
+  .cui-panel[data-state=open] { animation:cui-appear var(--cui-motion) var(--cui-ease); }
+  .cui-overlay[data-state=closed] { animation:cui-fade-out var(--cui-motion) var(--cui-ease) forwards; }
+  .cui-panel[data-state=closed] { animation:cui-disappear var(--cui-motion) var(--cui-ease) forwards; }
+}
 @keyframes cui-fade { from { opacity:0; } to { opacity:1; } }
 @keyframes cui-appear { from { opacity:0; translate:0 var(--cui-gap-16); } to { opacity:1; translate:0 0; } }
+@keyframes cui-fade-out { to { opacity:0; } }
+@keyframes cui-disappear { to { opacity:0; translate:0 var(--cui-gap-16); } }
 .cui-toast {
   position: fixed; inset: calc(var(--cui-safe-top) + var(--cui-gap-16)) calc(var(--cui-safe-right) + var(--cui-gap-16)) auto auto;
   z-index: var(--cui-layer-toast); margin: 0; width: min(360px, 100vw - var(--cui-gap-32) - var(--cui-safe-right) - var(--cui-safe-left));

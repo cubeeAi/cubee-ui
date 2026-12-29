@@ -2,7 +2,7 @@ import {useEffect, useState, cloneElement, isValidElement} from "react";
 import {Bell, Clock3, Copy, Cpu, Info, Lamp, Palette, Power, RefreshCw, Share2, SlidersHorizontal, Sun, SunMedium, Trash2, Volume2} from "lucide-react";
 import {createConsoleHost} from "@cubee-slide/cubee-console-sdk";
 import {CubeeProvider} from "@cubee-slide/cubee-console-sdk/react";
-import {DeviceIdentityCard as ConsoleDeviceIdentityCard, ConsoleSettingsPage, DeviceDeleteRow, DeviceSharingSettingsGroup, type DeviceResponse} from "../src/console";
+import {DeviceIdentityCard as ConsoleDeviceIdentityCard, ConsoleSettingsPage, DeviceDeleteRow, DeviceSharingSettingsGroup, getErrorMessage, type DeviceResponse} from "../src/console";
 import {Button, DeviceSettingsButton, DeviceIdentityCard, ProductImage, WifiSignal, SettingRow, NavigationRow,
   InformationRow, WifiInformationRow, SwitchRow, SelectRow, OptionRow, SliderRow, NumberWheel, TextField,
   NumberField, PasswordField, TimeField, TimeRangeField, BottomActions, StatusView, useToast, Dialog, BottomSheet,
@@ -84,14 +84,18 @@ function Sample({name, ...props}: DemoProps & {name:string}) {
   const [draft,setDraft] = useState("书桌阅读灯");
   const blocked = disabled || v.includes("禁用");
   const loading = v.includes("等待") || v==="保存中" || v==="处理中";
+  const deleting = notice === "删除中";
   const manual = v.startsWith("手动");
   const {status,error}=intentState(v,settled,loading);
   const click = () => pushToast("已触发本地操作。","info");
   useEffect(() => {
-    if (name !== "ConfirmDialog" || !loading || !open) return;
-    const timer = setTimeout(() => setNotice("结束"), 2000);
+    if (name !== "ConfirmDialog" || !(loading || deleting) || !open) return;
+    // 机主删除只模拟服务端拒绝，便于对照等待、失败恢复时的按钮布局。
+    const timer = setTimeout(() => setNotice(deleting ? getErrorMessage({
+      response:{status:400,data:{code:"A0401",message:"请先移除设备关联，再尝试删除。"}}
+    }, "删除设备失败，请稍后重试") : "结束"), 2000);
     return () => clearTimeout(timer);
-  }, [open, loading, name]);
+  }, [open, loading, deleting, name]);
   useEffect(()=>{
     if(name!=="SettingsFields" || v!=="延迟确认" || location.search.includes("gallery")) return;
     // 只模拟初始目标的设备回执，不向宿主发送写入。
@@ -157,8 +161,10 @@ function Sample({name, ...props}: DemoProps & {name:string}) {
         v==="放弃修改"?["放弃未保存的修改？","返回后将丢弃本页的修改。","放弃修改","继续编辑",true] as const:
         waiting?["正在应用设置","请求已受理，正在等待设备确认。","等待设备确认…","取消",false] as const:
         ["应用灯光设置？","亮度将从 65% 调整到 66%。",error?"重试":"确认应用","取消",false] as const;
-      return <ConfirmDialog {...sheet} title={label || title} description={description} danger={danger} cancelLabel={cancel} confirmLabel={confirm}
-        loading={open && waiting} error={error} onConfirm={()=>{setOpen(false);click();}}/>;
+      return <ConfirmDialog {...sheet} title={label || title} description={description} danger={danger} cancelLabel={cancel}
+        confirmLabel={deleting ? "删除中…" : confirm} loading={open && (waiting || deleting)}
+        error={v==="机主删除" && !deleting ? notice : error}
+        onConfirm={()=>{if(v==="机主删除") setNotice("删除中"); else {setOpen(false);click();}}}/>;
     }
     case "SettingsGroup":return <SettingsGroup title={label || (v==="产品扩展"?"灯光":v)}>
       {v==="常用设置"?<>
@@ -214,7 +220,7 @@ const entries = [
   ["StatusView","页面状态","","失败时按需传入重试操作。"],
   ["Toast","轻提示","","应用内使用 ToastProvider 和 useToast。错误优先，焦点和悬停时暂停。"],
   ["BottomSheet","底部面板","","通过 open 控制显隐。"],
-  ["ConfirmDialog","操作确认","","确认不会自动关闭，等待时锁定关闭入口。"],
+  ["ConfirmDialog","操作确认","","打开时聚焦取消。机主删除示例可查看等待锁定和失败恢复。"],
   ["SettingsGroup","设置分组","","同组内容共用表面。"],
   ["SettingsFields","声明式控件","","传入已授权的分组和设备快照。"],
   ["DeviceInfoGroups","设备信息分组","","只展示授权字段，空组自动隐藏。"],

@@ -185,8 +185,32 @@ export function useDelayedLoading(loading: boolean) {
 export function usePageScroll(ref: RefObject<HTMLElement>, page: string) {
   useLayoutEffect(() => { if (ref.current) ref.current.scrollTop = 0; }, [ref, page]);
 }
-export function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error && error.message ? error.message : fallback;
+/** 只展示可读的中文原因，过滤网关页面、序列化正文和异常堆栈。 */
+function userMessage(value: unknown): string | undefined {
+  if (typeof value !== "string") return;
+  const message = value.trim();
+  if (!/\p{Script=Han}/u.test(message) || /[\r\n<>]|^[{\[]|(?:Error|Exception):|Request failed with status code/i.test(message)) return;
+  return message;
+}
+
+/** 从请求错误读取业务原因。缺少有效提示时使用调用方提供的操作说明，不回显传输异常。 */
+export function getErrorMessage(error: unknown, fallback: string): string {
+  if (!error || typeof error !== "object") return fallback;
+  if (!("response" in error)) {
+    if ("isAxiosError" in error) return fallback;
+    return error instanceof Error ? userMessage(error.message) ?? fallback : fallback;
+  }
+  const {response} = error;
+  if (!response || typeof response !== "object" || !("data" in response)) return fallback;
+  const data = response.data;
+  if (!data || typeof data !== "object") return fallback;
+  if ("code" in data && data.code === "A0401" && "details" in data && data.details && typeof data.details === "object") {
+    for (const value of Object.values(data.details)) {
+      const detail = userMessage(value);
+      if (detail) return detail;
+    }
+  }
+  return userMessage("message" in data ? data.message : undefined) ?? fallback;
 }
 export const getDeviceDisplayName = (d?: DeviceResponse | null, fallback = "设备") => d?.name || d?.model || fallback;
 export const getDeviceModel = (d: DeviceResponse) => d.model || d.productKey || "未知型号";

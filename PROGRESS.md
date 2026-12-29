@@ -64,7 +64,7 @@
 |StatusView|[8:639](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=8-639)|6|StatusView|[src/react.tsx](src/react.tsx)|重构|已实现|已接入|[导出与渲染](test/catalog.test.mjs)|尺寸、双主题及状态已核|见共性限制|
 |Toast|[8:716](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=8-716)|6|Toast|[src/toast.tsx](src/toast.tsx)|新增|已实现|已接入|[同组用例](test/interaction.test.mjs)|双主题、错误关闭|见共性限制|
 |BottomSheet|[8:782](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=8-782)|3|BottomSheet|[src/react.tsx](src/react.tsx)|重构|已实现|已接入|[同组用例](test/interaction.test.mjs)|双主题、焦点与滚动锁|见共性限制|
-|ConfirmDialog|[8:869](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=8-869)|6|ConfirmDialog|[src/react.tsx](src/react.tsx)|重构|已实现|已接入|[同组用例](test/interaction.test.mjs)|双主题、忙碌防误关|见共性限制|
+|ConfirmDialog|[8:869](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=8-869)|6|ConfirmDialog|[src/react.tsx](src/react.tsx)|重构|已实现|已接入|[同组用例](test/interaction.test.mjs)|双主题、进出动画、取消优先聚焦、等待时保留双按钮并防误关|见共性限制|
 |SettingsGroup|[9:803](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=9-803)|3|SettingsGroup|[src/react.tsx](src/react.tsx)|重构|已实现|已接入|[导出与渲染](test/catalog.test.mjs)|尺寸、双主题及状态已核|见共性限制|
 |SettingsFields|[9:1165](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=9-1165)|6|SettingsFields|[src/fields.tsx](src/fields.tsx)|复用|已实现|已接入|[同组用例](test/settings.test.mjs)|尺寸、双主题及状态已核|见共性限制|
 |DeviceInfoGroups|[9:1263](https://www.figma.com/design/3LZqhiWg0ftFcmZXhzCHNA/?node-id=9-1263)|3|DeviceInfoGroups|[src/info-groups.tsx](src/info-groups.tsx)|复用|已实现|已接入|[同组用例](test/device-info.test.mjs)|尺寸、双主题及状态已核|见共性限制|

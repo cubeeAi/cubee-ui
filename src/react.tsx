@@ -1,5 +1,5 @@
 import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, Touch } from "react";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, RefObject, Touch } from "react";
 import * as Radix from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Check, X, LoaderCircle, Eye, EyeOff, CircleAlert, CloudOff, LockKeyhole, Info, RefreshCw, WifiOff } from "lucide-react";
 import type { Option, SettingValue } from "./index.js";
@@ -241,7 +241,8 @@ export interface OverlayProps {
 }
 
 /** 受控弹层保留触发位置，异步提交期间不允许误关闭。 */
-function Overlay({open, onOpenChange, title, description, children, trigger, loading, sheet, alert, className, container}: OverlayProps & {sheet?: boolean; alert?: boolean}) {
+function Overlay({open, onOpenChange, title, description, children, trigger, loading, sheet, cancelRef, className, container}:
+  OverlayProps & {sheet?: boolean; cancelRef?: RefObject<HTMLButtonElement>}) {
   const previous = useRef<HTMLElement | null>(null);
   const [anchor, setAnchor] = useState<HTMLTemplateElement | null>(null);
   const subscribe = useContext(SettingsBack);
@@ -255,9 +256,16 @@ function Overlay({open, onOpenChange, title, description, children, trigger, loa
     {anchor && <Radix.Portal container={target}>
       <Radix.Overlay className="cui-overlay"/>
       <Radix.Content className={(sheet ? "cui-panel cui-sheet" : "cui-panel") + (className ? " " + className : "")}
-        role={alert ? "alertdialog" : "dialog"}
+        role={cancelRef ? "alertdialog" : "dialog"}
         {...(!description ? {"aria-describedby": undefined} : {})}
-        onOpenAutoFocus={() => { previous.current = document.activeElement as HTMLElement | null; }}
+        onOpenAutoFocus={e => {
+          previous.current = document.activeElement as HTMLElement | null;
+          // 确认框优先落在安全操作。其他弹层保留 Radix 的默认焦点顺序。
+          if (cancelRef?.current && !cancelRef.current.disabled) {
+            e.preventDefault();
+            cancelRef.current.focus();
+          }
+        }}
         onCloseAutoFocus={e => {
           if (!trigger && previous.current?.isConnected) { e.preventDefault(); previous.current.focus(); }
         }}
@@ -282,15 +290,17 @@ export function BottomSheet(props: OverlayProps) {
   return <Overlay {...props} sheet/>;
 }
 
-/** 不自动关闭。调用方在业务成功后关闭，失败时可展示错误并再次提交。 */
+/** 默认聚焦取消，提交中保留双按钮布局。调用方在业务成功后关闭，失败时可展示错误并再次提交。 */
 export function ConfirmDialog({confirmLabel, onConfirm, cancelLabel = "取消", danger, confirmDisabled, error, ...props}:
   Omit<OverlayProps, "children"> & {description: string; confirmLabel: string; onConfirm: () => void;
     cancelLabel?: string; danger?: boolean; confirmDisabled?: boolean; error?: string}) {
-  return <Overlay {...props} alert>
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  return <Overlay {...props} cancelRef={cancelRef}>
     {error && <small role="alert">{error}</small>}
     <div className="cui-buttons">
-      {!props.loading && <Button variant="secondary" onClick={() => props.onOpenChange(false)}>{cancelLabel}</Button>}
-      <Button variant={danger ? "danger" : "primary"} loading={props.loading} disabled={confirmDisabled} onClick={onConfirm}>{confirmLabel}</Button>
+      <Button ref={cancelRef} variant="secondary" disabled={props.loading} onClick={() => props.onOpenChange(false)}>{cancelLabel}</Button>
+      <Button variant={danger ? "danger" : "primary"} loading={props.loading} disabled={confirmDisabled}
+        onClick={props.open ? onConfirm : undefined}>{confirmLabel}</Button>
     </div>
   </Overlay>;
 }
